@@ -19,6 +19,12 @@ python research/experiments/archive_benchmark.py --crimpbit path/to/crimpbit \
 
 The harness defaults to five formats on Windows and six elsewhere. Use `--formats` to select a subset that your libarchive build supports. Select `--reference-tar-format gnutar` to compare GNU tar headers on both sides.
 
+## Release verification on macOS
+
+The [macOS release evidence workflow](../.github/workflows/macos-evidence.yml) runs manually on Apple Silicon and Intel runners. It uses Rust 1.101.0 and Homebrew's linked libarchive, GNU gzip, LZ4, XZ, and Zstandard. Each platform runs the formatting, lint, test, and release build checks, then runs 25 independent archive interoperability cases and five upstream pipeline profiles. The benchmark covers both directory workloads and all six archive formats, with bidirectional cross-extraction.
+
+The [release evidence driver](experiments/release_evidence.py) downloads the three pinned corpus inputs or verifies them in the supplied cache. The workflow retains the Rust test log, toolchain and revision metadata, interoperability results, and full archive samples. Each archive measurement requires a process memory reading on macOS. BSD time reports the maximum resident set size in bytes. [Homebrew libarchive](https://formulae.brew.sh/formula/libarchive), [Apple time source](https://github.com/apple-oss-distributions/shell_cmds/blob/main/time/time.c)
+
 ## Results
 
 Pairs are Crimpbit / bsdtar. The mixed-content tree contains 81,384,638 bytes in 5 files and 5 directories. The small-log tree contains 484,116 bytes in 1,000 files and 18 directories. The raw data include the source-tree digest, binary fingerprint, tool versions, and all retained samples.

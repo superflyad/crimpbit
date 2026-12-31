@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import random
 import re
@@ -65,7 +66,8 @@ def measure(command, timer_path):
     elif sys.platform == "darwin":
         command = ["/usr/bin/time", "-l", *command]
     start = perf_counter()
-    with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE) as proc:
+    env = dict(os.environ, LC_ALL="C")
+    with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env) as proc:
         _, stderr = proc.communicate()
         seconds = perf_counter() - start
         if proc.returncode:
@@ -75,8 +77,9 @@ def measure(command, timer_path):
         memory["peak_working_set_bytes"] = int(timer_path.read_text().strip()) * 1024
     elif sys.platform == "darwin":
         match = re.search(rb"(?m)^\s*(\d+)\s+maximum resident set size", stderr)
-        if match:
-            memory["peak_working_set_bytes"] = int(match.group(1))
+        if match is None:
+            raise RuntimeError(f"macOS time did not report peak RSS for {command!r}")
+        memory["peak_working_set_bytes"] = int(match.group(1))
     return {"seconds": seconds, **memory}
 
 
