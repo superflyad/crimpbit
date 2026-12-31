@@ -31,11 +31,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install compiler and reference tools
+      - name: Install compiler
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
+      - name: Install Apple Silicon reference tools
+        if: matrix.machine == 'arm64'
+        timeout-minutes: 10
         run: |
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
           brew install libarchive gzip lz4 xz zstd
+          bin="$RUNNER_TEMP/crimpbit-reference/bin"
+          mkdir -p "$bin"
+          ln -s "$(brew --prefix libarchive)/bin/bsdtar" "$bin/bsdtar"
+          for tool in gzip lz4 xz zstd; do
+            ln -s "$(brew --prefix "$tool")/bin/$tool" "$bin/$tool"
+          done
+      - name: Install Intel reference tools
+        if: matrix.machine == 'x86_64'
+        timeout-minutes: 10
+        run: |
+          installer="$RUNNER_TEMP/crimpbit-micromamba"
+          mkdir -p "$installer"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 \
+            https://conda.anaconda.org/conda-forge/osx-64/micromamba-2.10.0-1.tar.bz2 \
+            --output "$installer/micromamba.tar.bz2"
+          (
+            cd "$installer"
+            echo '535116f6c9ef426f43ca9500615954951fc6f0664f98d43f0d20bc02d6ee8acf  micromamba.tar.bz2' | shasum -a 256 --check
+            tar -xjf micromamba.tar.bz2 bin/micromamba
+          )
+          export MAMBA_ROOT_PREFIX="$RUNNER_TEMP/crimpbit-mamba"
+          "$installer/bin/micromamba" --no-rc create --yes --override-channels --channel conda-forge \
+            --prefix "$RUNNER_TEMP/crimpbit-reference" \
+            libarchive=3.8.11=lgpl_hcb794cb_2 gzip=1.15=hd115831_0 lz4-c=1.11.1=h484783a_0 \
+            xz-tools=5.8.5=ha1762fc_0 zstd=1.6.0=h7710f1d_0
       - name: Verify and build
+        id: build
         run: |
           mkdir -p "$RUNNER_TEMP/crimpbit-macos"
           cargo fmt --all -- --check
@@ -44,13 +73,14 @@ jobs:
           cargo build --release --locked
       - name: Collect release evidence
         run: |
+          bin="$RUNNER_TEMP/crimpbit-reference/bin"
           python3 -B research/experiments/release_evidence.py \
             --crimpbit target/release/crimpbit \
-            --bsdtar "$(brew --prefix libarchive)/bin/bsdtar" \
-            --gnu-gzip "$(brew --prefix gzip)/bin/gzip" \
-            --lz4 "$(brew --prefix lz4)/bin/lz4" \
-            --xz "$(brew --prefix xz)/bin/xz" \
-            --zstd "$(brew --prefix zstd)/bin/zstd" \
+            --bsdtar "$bin/bsdtar" \
+            --gnu-gzip "$bin/gzip" \
+            --lz4 "$bin/lz4" \
+            --xz "$bin/xz" \
+            --zstd "$bin/zstd" \
             --corpus-cache "$RUNNER_TEMP/crimpbit-corpora" \
             --output "$RUNNER_TEMP/crimpbit-macos/results"
       - name: Check evidence coverage
@@ -59,7 +89,7 @@ jobs:
             "$RUNNER_TEMP/crimpbit-macos/results" --revision "$GITHUB_SHA" \
             --system Darwin --machine ${{ matrix.machine }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: steps.build.outcome != 'skipped' && !cancelled()
         with:
           name: crimpbit-evidence-${{ matrix.os }}
           path: ${{ runner.temp }}/crimpbit-macos/
