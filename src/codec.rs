@@ -59,17 +59,29 @@ impl Format {
     }
 
     pub fn compress(self, mut input: impl Read, output: impl Write, level: u32) -> Result<()> {
+        self.encode(output, level, |encoder| {
+            io::copy(&mut input, encoder).context("could not compress input")?;
+            Ok(())
+        })
+    }
+
+    pub fn encode(
+        self,
+        output: impl Write,
+        level: u32,
+        write: impl FnOnce(&mut dyn Write) -> Result<()>,
+    ) -> Result<()> {
         match self {
             Self::Gzip => {
                 let mut encoder = GzEncoder::new(output, Compression::new(level));
-                io::copy(&mut input, &mut encoder).context("could not compress gzip data")?;
+                write(&mut encoder)?;
                 encoder.finish().context("could not finish gzip stream")?;
             }
             Self::Zstd => {
                 let mut encoder = zstd::stream::write::Encoder::new(output, level as i32)
                     .context("could not start Zstandard encoder")?;
                 encoder.include_checksum(true)?;
-                io::copy(&mut input, &mut encoder).context("could not compress Zstandard data")?;
+                write(&mut encoder)?;
                 encoder
                     .finish()
                     .context("could not finish Zstandard stream")?;
@@ -80,14 +92,14 @@ impl Format {
                     .checksum(ContentChecksum::ChecksumEnabled)
                     .build(output)
                     .context("could not start LZ4 encoder")?;
-                io::copy(&mut input, &mut encoder).context("could not compress LZ4 data")?;
+                write(&mut encoder)?;
                 encoder.finish().1.context("could not finish LZ4 stream")?;
             }
             Self::Xz => {
                 let stream = Stream::new_easy_encoder(level, Check::Crc64)
                     .context("could not start XZ encoder")?;
                 let mut encoder = liblzma::write::XzEncoder::new_stream(output, stream);
-                io::copy(&mut input, &mut encoder).context("could not compress XZ data")?;
+                write(&mut encoder)?;
                 encoder.finish().context("could not finish XZ stream")?;
             }
         }
@@ -116,6 +128,14 @@ impl Format {
     }
 }
 
+pub fn has_stream_header(header: [u8; 4]) -> bool {
+    is_skippable(header) || Format::detect(header).is_ok()
+}
+
+fn is_skippable(header: [u8; 4]) -> bool {
+    matches!(header, [0x50..=0x5f, 0x2a, 0x4d, 0x18])
+}
+
 pub fn open_decoder<'a>(
     mut input: impl BufRead + 'a,
     metadata_only_format: Format,
@@ -126,7 +146,7 @@ pub fn open_decoder<'a>(
         input
             .read_exact(&mut header)
             .context("could not read a stream header")?;
-        if matches!(header, [0x50..=0x5f, 0x2a, 0x4d, 0x18]) {
+        if is_skippable(header) {
             // Zstandard and LZ4 share this metadata header. Find the first data frame.
             let mut length = [0; 4];
             input.read_exact(&mut length)?;
@@ -158,21 +178,45 @@ fn skip_metadata(input: &mut impl Read, length: u32) -> io::Result<()> {
     Ok(())
 }
 
-pub fn copy_decoded(
-    mut decoded: impl Read,
-    mut output: impl Write,
-    limit: Option<u64>,
-) -> Result<()> {
-    if let Some(limit) = limit {
-        io::copy(&mut decoded.by_ref().take(limit), &mut output)?;
-        // A further read distinguishes exact length from overflow and checks the trailer at EOF.
-        let excess = io::copy(&mut decoded.take(1), &mut io::sink())?;
-        ensure!(
-            excess == 0,
-            "decompressed output exceeds the {limit}-byte limit"
-        );
-    } else {
-        io::copy(&mut decoded, &mut output)?;
-    }
+pub fn copy_decoded(decoded: impl Read, mut output: impl Write, limit: Option<u64>) -> Result<()> {
+    io::copy(&mut limit_decoded(decoded, limit), &mut output)?;
     Ok(())
+}
+
+pub fn limit_decoded(input: impl Read, limit: Option<u64>) -> impl Read {
+    DecodedLimit {
+        input,
+        budget: limit.map(|limit| (limit, limit)),
+    }
+}
+
+struct DecodedLimit<R> {
+    input: R,
+    budget: Option<(u64, u64)>,
+}
+
+impl<R: Read> Read for DecodedLimit<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let Some((limit, remaining)) = &mut self.budget else {
+            return self.input.read(buf);
+        };
+        if buf.is_empty() {
+            return Ok(0);
+        }
+        if *remaining == 0 {
+            // Distinguish exact length from overflow and check the stream trailer.
+            return match self.input.read(&mut [0])? {
+                0 => Ok(0),
+                _ => Err(io::Error::other(format!(
+                    "decompressed output exceeds the {limit}-byte limit"
+                ))),
+            };
+        }
+        let len = usize::try_from(*remaining)
+            .unwrap_or(usize::MAX)
+            .min(buf.len());
+        let n = self.input.read(&mut buf[..len])?;
+        *remaining -= n as u64;
+        Ok(n)
+    }
 }

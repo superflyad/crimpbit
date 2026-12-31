@@ -8,6 +8,7 @@ use tempfile::NamedTempFile;
 
 use crate::codec::Format;
 
+mod archive;
 mod codec;
 mod lz4_stream;
 mod parallel;
@@ -60,6 +61,39 @@ enum Command {
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
+    /// Pack the contents of a directory into a tar archive.
+    Pack {
+        /// Source directory.
+        input: PathBuf,
+        /// Destination path, or - to write stdout.
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Archive format. Defaults to the output suffix or gzip.
+        #[arg(long, value_enum)]
+        format: Option<archive::PackFormat>,
+        /// Compression level for the selected format.
+        #[arg(short, long)]
+        level: Option<u32>,
+    },
+    /// List the regular files and directories in a tar archive.
+    List {
+        /// Archive to read, or - to read stdin.
+        input: PathBuf,
+        /// Maximum decoded archive bytes, including tar headers and padding.
+        #[arg(long)]
+        max_output_bytes: Option<u64>,
+    },
+    /// Extract a tar archive into a new directory.
+    Extract {
+        /// Archive to read, or - to read stdin.
+        input: PathBuf,
+        /// New directory to create.
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Maximum decoded archive bytes, including tar headers and padding.
+        #[arg(long)]
+        max_output_bytes: Option<u64>,
+    },
 }
 
 fn main() -> Result<()> {
@@ -88,7 +122,7 @@ fn main() -> Result<()> {
             });
 
             let source = open_input(&input)?;
-            write_output(&input, &output, |output| {
+            write_output(&input, &output, |output, _| {
                 if let Some(threads) = threads {
                     let block_size = usize::from(block_size_kib.unwrap_or(128)) * 1024;
                     return parallel::compress(
@@ -123,7 +157,7 @@ fn main() -> Result<()> {
                 ),
             };
 
-            write_output(&input, &output, |output| {
+            write_output(&input, &output, |output, _| {
                 codec::copy_decoded(source, output, max_output_bytes)
             })
         }
@@ -134,6 +168,40 @@ fn main() -> Result<()> {
             let (_, source) = open_compressed(&input)?;
             codec::copy_decoded(source, io::sink(), max_output_bytes)
                 .with_context(|| format!("could not verify {}", input.display()))
+        }
+        Command::Pack {
+            input,
+            output,
+            format,
+            level,
+        } => {
+            let format = format.unwrap_or_else(|| archive::PackFormat::from_output(&output));
+            write_output(&input, &output, |writer, temp| {
+                archive::pack(&input, writer, temp, format, level)
+            })
+        }
+        Command::List {
+            input,
+            max_output_bytes,
+        } => {
+            let mut output = BufWriter::new(io::stdout().lock());
+            archive::list(open_input(&input)?, &mut output, max_output_bytes)
+                .with_context(|| format!("could not list {}", input.display()))?;
+            output.flush().context("could not write stdout")
+        }
+        Command::Extract {
+            input,
+            output,
+            max_output_bytes,
+        } => {
+            ensure!(
+                !is_stdio(&output),
+                "extract requires a named destination directory"
+            );
+            archive::extract(open_input(&input)?, &output, max_output_bytes)
+                .with_context(|| format!("could not extract {}", input.display()))?;
+            println!("{}", output.display());
+            Ok(())
         }
     }
 }
@@ -172,20 +240,17 @@ fn open_compressed(input_path: &Path) -> Result<(Format, Box<dyn Read>)> {
 fn write_output(
     input_path: &Path,
     output_path: &Path,
-    transform: impl FnOnce(&mut dyn Write) -> Result<()>,
+    transform: impl FnOnce(&mut dyn Write, Option<&Path>) -> Result<()>,
 ) -> Result<()> {
     if is_stdio(output_path) {
         let mut output = BufWriter::new(io::stdout().lock());
-        transform(&mut output)
+        transform(&mut output, None)
             .with_context(|| format!("could not process {}", input_path.display()))?;
         output.flush().context("could not write stdout")?;
         return Ok(());
     }
 
-    let directory = output_path
-        .parent()
-        .filter(|path| !path.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
+    let directory = output_parent(output_path);
     let mut temp = NamedTempFile::new_in(directory).with_context(|| {
         format!(
             "could not create a temporary file in {}",
@@ -194,8 +259,9 @@ fn write_output(
     })?;
 
     {
+        let temporary_path = temp.path().to_owned();
         let mut output = BufWriter::new(temp.as_file_mut());
-        transform(&mut output)
+        transform(&mut output, Some(&temporary_path))
             .with_context(|| format!("could not process {}", input_path.display()))?;
         output
             .flush()
@@ -207,4 +273,10 @@ fn write_output(
         .with_context(|| format!("could not create output {}", output_path.display()))?;
     println!("{}", output_path.display());
     Ok(())
+}
+
+fn output_parent(path: &Path) -> &Path {
+    path.parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
 }

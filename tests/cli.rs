@@ -499,3 +499,181 @@ fn parallel_chunks_form_one_gzip_member_at_block_boundaries() {
         fs::remove_file(directory.join("source.gz")).unwrap();
     }
 }
+
+#[test]
+fn tar_directory_workflows_round_trip_every_codec_and_skip_live_output() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let source = directory.join("source");
+    let long = "long-name-".repeat(12);
+    let nested = format!("nested/{long}");
+    let name = format!("{nested}/café.bin");
+    let data = [0, 1, 128, 255].repeat(8192);
+    fs::create_dir_all(source.join(&nested)).unwrap();
+    fs::create_dir(source.join("empty")).unwrap();
+    fs::write(source.join(&name), &data).unwrap();
+
+    for suffix in ["tar", "tar.gz", "tar.zst", "tar.lz4", "tar.xz"] {
+        let output = format!("source/archive.{suffix}");
+        assert_success(run(directory, &["pack", "source", "-o", &output]));
+        let listing = run(directory, &["list", &output]);
+        assert!(listing.status.success(), "{:?}", listing.stderr);
+        let listing = String::from_utf8(listing.stdout).unwrap();
+        assert!(
+            listing
+                .lines()
+                .any(|line| line == format!("file\t32768\t{name}"))
+        );
+        assert!(listing.lines().any(|line| line == "dir\t0\tempty"));
+        assert_eq!(listing.lines().count(), 4, "{listing}");
+
+        let archive = fs::read(directory.join(&output)).unwrap();
+        assert_success(run_with_stdin(
+            directory,
+            &["extract", "-", "-o", "restored"],
+            &archive,
+        ));
+        assert_eq!(
+            fs::read(directory.join("restored").join(&name)).unwrap(),
+            data
+        );
+        assert_eq!(
+            fs::read_dir(directory.join("restored/empty"))
+                .unwrap()
+                .count(),
+            0
+        );
+        fs::remove_dir_all(directory.join("restored")).unwrap();
+        fs::remove_file(directory.join(&output)).unwrap();
+    }
+}
+
+#[test]
+fn tar_byte_budget_and_late_checks_precede_directory_publication() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    fs::create_dir(directory.join("source")).unwrap();
+    fs::write(directory.join("source/hello"), b"archive test").unwrap();
+
+    let raw = run(directory, &["pack", "source", "-o", "-", "--format", "tar"]);
+    assert!(raw.status.success(), "{:?}", raw.stderr);
+    assert_eq!(raw.stdout.len(), 2048);
+    let short = (raw.stdout.len() - 1).to_string();
+    let exact = raw.stdout.len().to_string();
+
+    for format in ["gzip", "zstd", "lz4", "xz"] {
+        let archive = run(
+            directory,
+            &["pack", "source", "-o", "-", "--format", format],
+        );
+        assert!(archive.status.success(), "{:?}", archive.stderr);
+        let archive = archive.stdout;
+        assert_success(run_with_stdin(
+            directory,
+            &[
+                "extract",
+                "-",
+                "-o",
+                "restored",
+                "--max-output-bytes",
+                &exact,
+            ],
+            &archive,
+        ));
+        assert_eq!(
+            fs::read(directory.join("restored/hello")).unwrap(),
+            b"archive test"
+        );
+
+        let existing = run_with_stdin(directory, &["extract", "-", "-o", "restored"], &archive);
+        assert!(!existing.status.success());
+        assert_eq!(
+            fs::read(directory.join("restored/hello")).unwrap(),
+            b"archive test"
+        );
+        fs::remove_dir_all(directory.join("restored")).unwrap();
+
+        let limited = run_with_stdin(
+            directory,
+            &[
+                "extract",
+                "-",
+                "-o",
+                "restored",
+                "--max-output-bytes",
+                &short,
+            ],
+            &archive,
+        );
+        assert!(!limited.status.success());
+        assert!(String::from_utf8_lossy(&limited.stderr).contains("exceeds the 2047-byte limit"));
+        let truncated = &archive[..archive.len() - 1];
+        assert!(
+            !run_with_stdin(directory, &["extract", "-", "-o", "restored"], truncated)
+                .status
+                .success()
+        );
+        assert!(!directory.join("restored").exists());
+    }
+
+    let truncated = &raw.stdout[..raw.stdout.len() - 512];
+    assert!(
+        !run_with_stdin(directory, &["extract", "-", "-o", "restored"], truncated)
+            .status
+            .success()
+    );
+    let mut trailing = raw.stdout;
+    trailing.extend([1; 512]);
+    assert!(
+        !run_with_stdin(directory, &["extract", "-", "-o", "restored"], &trailing)
+            .status
+            .success()
+    );
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
+}
+
+#[test]
+fn tar_rejects_unsafe_paths_and_conflicting_entries_without_leaving_a_tree() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+
+    for paths in [
+        vec!["../outside"],
+        vec!["/absolute"],
+        vec!["drive:relative"],
+        vec![r"back\slash"],
+        vec!["parent/NUL.txt"],
+        vec!["same", "./same"],
+        vec!["same", "same/child"],
+    ] {
+        let mut tar = tar::Builder::new(Vec::new());
+        for path in paths {
+            let mut header = tar::Header::new_gnu();
+            header.as_mut_bytes()[..path.len()].copy_from_slice(path.as_bytes());
+            header.set_entry_type(tar::EntryType::Regular);
+            header.set_size(0);
+            header.set_cksum();
+            tar.append(&header, io::empty()).unwrap();
+        }
+        let bytes = tar.into_inner().unwrap();
+        let result = run_with_stdin(directory, &["extract", "-", "-o", "restored"], &bytes);
+        assert!(!result.status.success());
+        assert_eq!(fs::read_dir(directory).unwrap().count(), 0);
+    }
+
+    let mut tar = tar::Builder::new(Vec::new());
+    let mut header = tar::Header::new_gnu();
+    header.set_entry_type(tar::EntryType::Symlink);
+    header.set_size(0);
+    tar.append_link(&mut header, "link", "../outside").unwrap();
+    assert!(
+        !run_with_stdin(
+            directory,
+            &["extract", "-", "-o", "restored"],
+            &tar.into_inner().unwrap()
+        )
+        .status
+        .success()
+    );
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 0);
+}

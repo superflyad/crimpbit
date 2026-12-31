@@ -4,7 +4,7 @@
 
 Crimpbit is an open-source project building one compression CLI for Windows, macOS, and Linux. The goal is to support multiple standard formats through consistent commands for everyday files, automation, and larger workloads.
 
-The current build supports streaming gzip, Zstandard, LZ4, and XZ, with experimental bounded-memory parallel compression for gzip. The [roadmap](ROADMAP.md) tracks format and archive work.
+The current build supports streaming gzip, Zstandard, LZ4, and XZ, with experimental bounded-memory parallel compression for gzip. It also packs, lists, and extracts tar directory archives. The [roadmap](ROADMAP.md) tracks format and archive work.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
@@ -40,6 +40,19 @@ crimpbit decompress - -o restored.txt --max-output-bytes 10485760 < example.txt.
 Use `-` as the input to read stdin. Compress and decompress default to stdout for stdin, and `-o -` selects stdout for a named input. `verify` decodes through the end and checks any embedded checksums. It is silent on success and accepts the same decoded-byte limit as decompression.
 
 A decoder can discover a late error after writing a prefix to stdout. Check Crimpbit's exit status when consuming a pipe. For output that appears at its destination after successful decoding, give Crimpbit a named output path.
+
+### Pack, list, and extract directory archives
+
+```sh
+crimpbit pack project -o project.tar.zst
+crimpbit list project.tar.zst
+crimpbit extract project.tar.zst -o restored --max-output-bytes 104857600
+crimpbit pack project -o - --format gzip | crimpbit list -
+```
+
+`pack` archives the contents of a directory. Choose raw tar with `.tar`, or use `.tar.gz`, `.tar.zst`, `.tar.lz4`, or `.tar.xz` for compression. Output defaults to gzip when the filename does not select a format. `list` and `extract` recognize compressed tar from its bytes. Their decoded-byte limit includes tar headers and padding.
+
+The archive workflow accepts regular files and directories with portable UTF-8 names. Extraction restores file data and directory structure using default filesystem permissions. It stages the result beside the requested destination, validates the whole stream, and publishes the directory only when that destination is free. Use the exit status to check a streamed listing, which can report entries before a late error.
 
 ### Experimental parallel gzip
 

@@ -16,6 +16,8 @@ crc32fast = "1"
 flate2 = "1"
 liblzma = { version = "0.4.9", default-features = false, features = ["static"] }
 lz4 = "1.28.1"
+renamore = "0.3.2"
+tar = { version = "0.4.47", default-features = false }
 tempfile = "3"
 zlib-rs = { version = "0.6.10", default-features = false, features = ["std"] }
 zstd = { version = "0.14.6", default-features = false }

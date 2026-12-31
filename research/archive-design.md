@@ -1,8 +1,8 @@
 # Directory archive design
 
-The archive milestone adds a way to group, inspect, and restore directory trees. The first implementation will use tar over the existing streaming encoders. ZIP will follow as a format with its own directory index and entry compression.
+The archive milestone adds a way to group, inspect, and restore directory trees. The tar implementation uses the existing streaming encoders. ZIP follows as a format with its own directory index and entry compression.
 
-## Tar workflow proposal
+## Tar workflow
 
 | Command | Behavior |
 | --- | --- |
@@ -29,3 +29,18 @@ A local Windows probe of `renamore 0.3.2` moved a staged tree with a nested file
 4. Compare ZIP against established ZIP tools on the same cases. Its existing central directory and per-entry checksums need their own validation, along with a decision about seekable input.
 
 The intended advantage is consistent handling across codecs and archives. A script should be able to set an extraction budget and rely on the same destination policy regardless of format.
+
+
+## Tar validation on Windows
+
+The CLI tests cover raw tar and tar with gzip, Zstandard, LZ4, or XZ, including stdout and stdin, an output archive inside the source tree, nested paths longer than a GNU header field, Unicode, empty directories, exact decoded-byte budgets, existing destinations, unsupported links, path validation, conflicting entries, and late or truncated trailers. A stage is removed on failure and there is no destination publication when validation fails.
+
+This command reproduced 20 independent interoperability cases on Windows with Python 3.14.4 and upstream LZ4 1.12.0.
+
+```sh
+python research/experiments/archive_checks.py --crimpbit path/to/crimpbit --lz4 path/to/lz4
+```
+
+Five cases decoded and extracted Crimpbit archives with the reference tools. Fifteen cases started with Python USTAR, GNU, or PAX archives, used each of the four reference codecs plus raw tar, and checked Crimpbit's listing and extracted tree. The fixture includes long UTF-8 paths, one binary file, an empty file, and an empty directory. The outer codec and the parsed tar structure have separate validity checks.
+
+The implementation accepts file data and directory structure. It excludes links, devices, sparse layouts, and numeric ownership or permission restoration. Recognized tar extension bodies are capped at 64 KiB, and Crimpbit checks both tar end blocks and the outer codec trailer before publication. Raw tar has a header checksum and does not include a payload checksum. Compression or extraction assumes the source tree is stable during packing and requires local filesystem support for exclusive rename during publication.
