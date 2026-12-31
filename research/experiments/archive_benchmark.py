@@ -1,6 +1,7 @@
 """Compare Crimpbit and libarchive on directory workloads with verified cross-extraction."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -60,19 +61,21 @@ def inventory(root):
     }
 
 
-def measure(command, timer_path):
+def measure(command, timer_path, *, destination=None):
     if sys.platform == "linux":
         command = ["/usr/bin/time", "-f", "%M", "-o", timer_path, "--", *command]
     elif sys.platform == "darwin":
         command = ["/usr/bin/time", "-l", *command]
-    start = perf_counter()
     env = dict(os.environ, LC_ALL="C")
-    with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env) as proc:
-        _, stderr = proc.communicate()
-        seconds = perf_counter() - start
-        if proc.returncode:
-            raise RuntimeError(f"{command!r} returned {proc.returncode}: {stderr.decode(errors='replace')}")
-        memory = windows_process_memory()(proc)
+    start = perf_counter()
+    context = destination.open("wb") if destination else nullcontext(subprocess.DEVNULL)
+    with context as output:
+        with subprocess.Popen(command, stdout=output, stderr=subprocess.PIPE, env=env) as proc:
+            _, stderr = proc.communicate()
+            seconds = perf_counter() - start
+            if proc.returncode:
+                raise RuntimeError(f"{command!r} returned {proc.returncode}: {stderr.decode(errors='replace')}")
+            memory = windows_process_memory()(proc)
     if sys.platform == "linux":
         memory["peak_working_set_bytes"] = int(timer_path.read_text().strip()) * 1024
     elif sys.platform == "darwin":

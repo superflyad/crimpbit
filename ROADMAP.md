@@ -24,6 +24,6 @@ The [codec research](research/implementations.md) records the reasons for these 
 
 ## Codec decisions
 
-The [LZ4 and XZ comparison](research/codec-candidates.md) records where each format earned its place and what it cost. Both use the common file and pipeline workflows. The reference comparisons and the integration measurements inform preset choices.
+The [LZ4 and XZ comparison](research/codec-candidates.md) records where each format earned its place and what it cost. Both use the common file and pipeline workflows. The reference and integration measurements inform preset choices. A [holdout using geodata, WebAssembly, and compressed analytics](research/codec-candidates.md#holdout-workloads-beyond-silesia) tests those choices on three additional file representations in Windows and Ubuntu under WSL2.
 
 Shared dictionaries for small records and reversible transforms for typed data remain workload-specific experiments. Their [benchmark results](research/experiments.md#4-combinations-with-measurable-mechanisms) include cases where they helped and cases where they hurt.

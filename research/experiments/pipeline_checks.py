@@ -13,6 +13,11 @@ def run(command, data, *, check=True):
     return subprocess.run(command, input=data, capture_output=True, check=check)
 
 
+def lz4_thread_flags(path):
+    help_text = run([path, "--help"], b"")
+    return ["--single-thread"] if b"--single-thread" in help_text.stdout + help_text.stderr else []
+
+
 def check_pipeline(crimpbit, encode_reference, decode_reference, options, source, scratch):
     encoded = run([crimpbit, "compress", "-", *options], source).stdout
     assert run(decode_reference, encoded).stdout == source
@@ -79,12 +84,7 @@ def main():
         ),
     }
     if args.lz4:
-        help_text = run([args.lz4, "--help"], b"")
-        thread_flag = (
-            ["--single-thread"]
-            if b"--single-thread" in help_text.stdout + help_text.stderr
-            else []
-        )
+        thread_flag = lz4_thread_flags(args.lz4)
         profiles["lz4"] = (
             [args.lz4, *thread_flag, "-q", "-1", "-c", "-"],
             [args.lz4, "-d", "-q", "-c", "-"],

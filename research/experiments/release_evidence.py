@@ -37,8 +37,8 @@ CORPORA = {
 }
 
 
-def verified_corpus(cache, name):
-    url, checksum = CORPORA[name]
+def verified_corpus(cache, name, sources=CORPORA):
+    url, checksum = sources[name]
     path = cache / name
     if not path.exists():
         with TemporaryDirectory(prefix="download-", dir=cache) as scratch:

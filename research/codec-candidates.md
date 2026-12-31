@@ -69,3 +69,63 @@ A second Windows run included the Crimpbit CLI beside the native references. All
 Crimpbit matched the upstream XZ archive sizes on all three archive inputs. In this run, the Crimpbit LZ4 process peaked at roughly 5.5–5.6 MiB of working set for a file decode. The upstream LZ4 process used 13.1–18.9 MiB and completed sooner. Those are whole-process observations from different integrations and frame layouts. Both speed and output size matter when choosing LZ4. XZ remains useful when the measured storage savings justify the additional decode costs. [Integration samples, encode times, and peak counters](experiments/codec-integration-windows.json)
 
 To reproduce, rerun the candidate benchmark with `--crimpbit target/release/crimpbit.exe` and write to a separate output file. The four output formats and the shared file policy are implemented locally. The performance evidence in this report comes from Windows.
+
+## Holdout workloads beyond Silesia
+
+The follow-up uses three published files in different representations. It tests the already integrated Crimpbit codecs on a geographic JSON document, a production WebAssembly binary, and a Parquet analytics file.
+
+| Input | Verified source |
+| --- | --- |
+| Natural Earth 1:10m countries GeoJSON | Version 5.1.2, source commit `f1890d9f152c896d250a77557a5751a93d494776`. [Natural Earth data](https://github.com/nvkelso/natural-earth-vector/blob/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_10m_admin_0_countries.geojson), [data terms](https://www.naturalearthdata.com/about/terms-of-use/) |
+| DuckDB WebAssembly engine | The `package/dist/duckdb-eh.wasm` member of npm package `@duckdb/duckdb-wasm@1.32.0`. [Package release](https://www.npmjs.com/package/@duckdb/duckdb-wasm/v/1.32.0), [deployment documentation](https://duckdb.org/docs/stable/clients/wasm/deploying_duckdb_wasm) |
+| NYC Yellow Taxi, January 2025 | The TLC's published monthly Parquet file. [TLC trip record catalog](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) |
+
+The driver pins the download digests and records each prepared input's SHA-256. It compares LZ4 1 and Zstandard 1 for latency, XZ 6 and Zstandard 19 for stored size, and includes Zstandard 3 as a middle-effort reference. The experiment retains three rounds after a shuffled warmup. Every file decode must reproduce the source SHA-256. The warmup also verifies Crimpbit and native-tool output in both directions for each preset. Peak memory is measured as process working set on Windows and maximum RSS in Ubuntu under WSL2. Timed writes use stdout redirected to a local file, with a separate decode to the output sink.
+
+```sh
+python -B research/experiments/codec_holdout.py --crimpbit target/release/crimpbit.exe \
+  --lz4 path/to/lz4.exe --xz path/to/xz.exe --zstd path/to/zstd.exe \
+  --corpus-cache path/to/holdout-cache --output path/to/holdout-results.json
+```
+
+The Windows run used the release built from `09af9ec`, the runtime code present in checkout `a88275e`. All 15 preset and input combinations passed the bidirectional upstream check. The inputs contained 13,287,234, 34,242,586, and 59,158,238 bytes, respectively. DuckDB's `parquet_metadata` reported Zstandard compression for all 80 column chunks in the taxi file. [Raw measurements and binary digests](experiments/codec-holdout-windows.json)
+
+### Windows LZ4 and low-effort Zstandard
+
+| Input | LZ4 / Zstd 1 bytes | Decode to file ms | Decode to sink ms |
+| --- | ---: | ---: | ---: |
+| GeoJSON | 8,055,349 / 4,803,803 | 47.6 / 51.6 | 22.2 / 30.6 |
+| DuckDB Wasm | 11,720,452 / 7,895,997 | 92.1 / 108.8 | 40.8 / 42.8 |
+| Taxi Parquet | 59,156,662 / 59,000,523 | 183.9 / 162.4 | 54.2 / 55.1 |
+
+LZ4 produced frames 68% larger than Zstandard on GeoJSON and 48% larger on Wasm. Its median file decode was approximately 8% and 15% faster on those files. The Parquet file produced nearly equal sink times, and LZ4's median file decode took 13% longer. LZ4's file-decode process peaked at 5.8–5.9 MiB of working set on all three inputs. Zstandard level 1 used 6.1–6.2 MiB.
+
+**Decision.** Keep LZ4 explicit for pipelines where the measured decode improvement or frame compatibility justifies the larger output. The Parquet case shows that a sink comparison alone can miss a reversal in the file workflow.
+
+### Windows XZ and high-effort Zstandard
+
+| Input | XZ / Zstd 19 bytes | Encode s | Decode to file ms |
+| --- | ---: | ---: | ---: |
+| GeoJSON | 2,997,172 / 3,049,656 | 4.64 / 4.93 | 175.2 / 53.1 |
+| DuckDB Wasm | 4,959,412 / 5,489,422 | 7.38 / 9.33 | 300.5 / 115.1 |
+| Taxi Parquet | 57,700,524 / 57,997,636 | 16.24 / 9.58 | 1424.7 / 177.8 |
+
+XZ saved 1.7% on GeoJSON, 9.7% on Wasm, and 0.5% on Parquet relative to Zstandard 19. Its median file decode took 3.3, 2.6, and 8.0 times as long, respectively. On Parquet, XZ required 16.24 seconds to encode and reduced the original file by 2.5%. Zstandard 19 required 9.58 seconds and reduced it by 2.0%. The XZ encodes peaked at 98.1–98.3 MiB of working set. Zstandard 19 peaked at 94.3–94.5 MiB.
+
+**Decision.** Keep XZ for measured size-sensitive archives. The Wasm reduction was large enough to merit a distinct choice on this fixture. On the Parquet file, the further 297,112-byte reduction over Zstandard 19 came with substantial encode and decode costs. The holdout supports checking a representative sample before recompressing already compressed analytics files.
+
+Zstandard level 3 saved bytes over level 1 on the Wasm file. Its frames were slightly larger on GeoJSON and Parquet. Preset rankings here describe these concrete files and implementations.
+
+### Repeat on Ubuntu under WSL2
+
+The Ubuntu 24.04.5 guest ran the same three inputs from its ext4 filesystem on the same machine. It built Crimpbit from `a88275e` and used native LZ4 1.9.4, XZ 5.4.5, and Zstandard 1.5.5 for the warmup cross-checks. Input SHA-256 digests matched Windows, all 15 preset combinations passed in both directions, and every Crimpbit output size matched the corresponding Windows result. [Ubuntu under WSL2 raw samples](experiments/codec-holdout-linux-wsl.json)
+
+| Input | LZ4 / Zstd 1 file decode ms | LZ4 / Zstd 1 sink decode ms | XZ / Zstd 19 encode s | XZ / Zstd 19 file decode ms |
+| --- | ---: | ---: | ---: | ---: |
+| GeoJSON | 16.8 / 23.4 | 13.5 / 18.3 | 5.23 / 4.90 | 127.1 / 22.5 |
+| DuckDB Wasm | 32.3 / 34.8 | 32.8 / 27.7 | 7.37 / 9.52 | 168.0 / 46.0 |
+| Taxi Parquet | 62.4 / 42.0 | 51.6 / 22.3 | 13.08 / 10.71 | 759.0 / 67.8 |
+
+On GeoJSON and Wasm the median file decodes favored LZ4 on both systems. The Wasm sink decode favored Zstandard in Ubuntu. On the Parquet file, LZ4's median file decode took about 49% longer than Zstandard 1 under Ubuntu, alongside the 13% gap on Windows. LZ4 used a lower peak working set or RSS than Zstandard 1 in each measured file decode.
+
+XZ saved the same 530,010 bytes over Zstandard 19 on Wasm and 297,112 bytes on the larger Parquet file. In Ubuntu the Parquet XZ decode took 759 ms versus 68 ms for Zstandard 19. The repeated results support the adoption decisions above. They show why the file representation and intended read workflow belong in the codec choice.

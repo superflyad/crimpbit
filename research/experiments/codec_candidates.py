@@ -1,7 +1,6 @@
 """Compare upstream LZ4 and XZ with Zstandard on named-file workflows."""
 
 import argparse
-from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -10,9 +9,9 @@ import random
 from statistics import median
 import subprocess
 from tempfile import TemporaryDirectory
-from time import perf_counter
 
-from pigz_benchmark import windows_process_memory
+from archive_benchmark import measure as measure_process
+from pipeline_checks import lz4_thread_flags
 
 
 COHORTS = {
@@ -26,7 +25,7 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def commands(executables, name, level, source, archive):
+def commands(executables, name, level, source, archive, lz4_flags):
     if name.startswith("crimpbit-"):
         tool = executables["crimpbit"]
         codec = name.removeprefix("crimpbit-")
@@ -37,7 +36,7 @@ def commands(executables, name, level, source, archive):
     tool = executables[name]
     if name == "lz4":
         return (
-            [tool, "--single-thread", "-q", f"-{level}", "-c", source],
+            [tool, *lz4_flags, "-q", f"-{level}", "-c", source],
             [tool, "-d", "-q", "-c", archive],
         )
     if name == "xz":
@@ -51,22 +50,33 @@ def commands(executables, name, level, source, archive):
     )
 
 
-def sample(command, read_memory, destination=None):
-    start = perf_counter()
-    context = destination.open("wb") if destination else nullcontext(subprocess.DEVNULL)
-    with context as output:
-        with subprocess.Popen(command, stdout=output, stderr=subprocess.PIPE) as process:
-            _, stderr = process.communicate()
-            elapsed = perf_counter() - start
-            if process.returncode:
-                raise subprocess.CalledProcessError(process.returncode, command, stderr=stderr)
-            return {"seconds": elapsed, **read_memory(process)}
+def verify_reference(executables, name, level, source, archive, decoded, expected, timer, lz4_flags):
+    reference = archive.with_name("reference")
+    native_encode, native_decode = commands(
+        executables, name.removeprefix("crimpbit-"), level, source, archive, lz4_flags,
+    )
+    measure_process(native_decode, timer, destination=decoded)
+    if digest(decoded) != expected:
+        raise ValueError(f"upstream {name} decoder did not reproduce {source.name}")
+
+    measure_process(native_encode, timer, destination=reference)
+    _, crimpbit_decode = commands(executables, name, level, source, reference, lz4_flags)
+    measure_process(crimpbit_decode, timer, destination=decoded)
+    if digest(decoded) != expected:
+        raise ValueError(f"Crimpbit did not reproduce upstream {name} output for {source.name}")
+    size = reference.stat().st_size
+    reference.unlink()
+    return {"cross_tool_compatible": True, "reference_bytes": size}
 
 
-def measure(executables, source, scratch, profiles, repeats, read_memory):
+def measure(executables, source, scratch, profiles, repeats, *, cross_check=False):
+    if cross_check and any(not name.startswith("crimpbit-") for name, _ in profiles):
+        raise ValueError("cross checks require Crimpbit encode profiles")
     expected = digest(source)
     archive = scratch / "encoded"
     decoded = scratch / "decoded"
+    timer = scratch / "time.txt"
+    lz4_flags = lz4_thread_flags(executables["lz4"])
     rng = random.Random(20261231)
     order = list(profiles)
     results = {}
@@ -74,15 +84,21 @@ def measure(executables, source, scratch, profiles, repeats, read_memory):
         rng.shuffle(order)
         for name, level in order:
             label = f"{name}-{level}"
-            encode, decode = commands(executables, name, level, source, archive)
-            encode_sample = sample(encode, read_memory, archive)
-            decode_sample = sample(decode, read_memory, decoded)
-            sink_sample = sample(decode, read_memory)
+            encode, decode = commands(executables, name, level, source, archive, lz4_flags)
+            encode_sample = measure_process(encode, timer, destination=archive)
+            decode_sample = measure_process(decode, timer, destination=decoded)
+            sink_sample = measure_process(decode, timer)
             if digest(decoded) != expected:
                 raise ValueError(f"{label} did not reproduce {source.name}")
             size = archive.stat().st_size
             if not repeat:
                 results[label] = {"bytes": size, "samples": []}
+                if cross_check:
+                    results[label].update(
+                        verify_reference(
+                            executables, name, level, source, archive, decoded, expected, timer, lz4_flags,
+                        )
+                    )
             else:
                 if size != results[label]["bytes"]:
                     raise ValueError(f"{label} produced a different frame size")
@@ -128,7 +144,6 @@ def main():
     }
     if args.crimpbit:
         executables["crimpbit"] = args.crimpbit
-    read_memory = windows_process_memory()
     cohorts = {}
     with TemporaryDirectory(prefix="crimpbit-codec-candidates-") as temporary:
         scratch = Path(temporary)
@@ -138,7 +153,7 @@ def main():
                 profiles = profiles + integration_profiles[cohort]
             for name in files:
                 cohorts[cohort][name] = measure(
-                    executables, args.silesia / name, scratch, profiles, args.repeats, read_memory
+                    executables, args.silesia / name, scratch, profiles, args.repeats
                 )
                 print(f"Completed {cohort} samples for {name}", flush=True)
     args.output.write_text(
