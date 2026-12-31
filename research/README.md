@@ -10,6 +10,7 @@ This is the pre-publication research record for Crimpbit. It combines academic f
 | [Bounded parallel gzip versus pigz](parallel-gzip-pigz.md) | Native prototype, gzip interoperability, file-to-file timing, and measured memory scaling |
 | [Gzip and Zstandard foundation](format-foundation.md) | Shared CLI, decoded-byte budgets, upstream codec comparisons, and criteria for additional formats |
 | [Pipelines and integrity verification](pipelines.md) | Upstream pipe interoperability, decoded-byte caps, and late-error handling |
+| [LZ4 and XZ adoption evidence](codec-candidates.md) | Upstream latency and archival comparisons, resource costs, and format decisions |
 | [Crimpbit audit](crimpbit-audit.md) | The actual gzip and filesystem contract, evidence gaps, and tests that could change the conclusions |
 | [Study plan](study-plan.md) | Graduate-level readings, derivations, implementation exercises, and reproducibility milestones |
 
