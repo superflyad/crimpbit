@@ -1,6 +1,8 @@
 name: macOS release evidence
 
 on:
+  push:
+    branches: [validation/macos]
   workflow_dispatch:
 
 permissions:
