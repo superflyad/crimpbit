@@ -1,0 +1,14 @@
+{
+  "commit": "06dc4a648108258b9c4061a5d9e261be4468a374",
+  "platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+  "system": "Darwin",
+  "machine": "x86_64",
+  "cpu_count": 4,
+  "python": "3.14.7",
+  "crimpbit_sha256": "66da9fbc384a1c5d3638eef1b7c74901560f3ac5b95ac9a9ae6efbc9ed76f79a",
+  "corpus_sha256": {
+    "silesia.zip": "7d1dd71bfecda66a0ca30d863ed031809f67ecf12717a60fe72c1cc39e28434e",
+    "HDFS_2k.log": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+    "Spark_2k.log": "2e8b9a37fc5c238253e0b8e18a8bd5e489671def91767ae1192d28c8e1f95901"
+  }
+}

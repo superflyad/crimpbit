@@ -1,0 +1,1188 @@
+{
+  "platform": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+  "processor": "i386",
+  "python": "3.14.7",
+  "crimpbit": "crimpbit 0.1.0",
+  "crimpbit_sha256": "66da9fbc384a1c5d3638eef1b7c74901560f3ac5b95ac9a9ae6efbc9ed76f79a",
+  "bsdtar": "bsdtar 3.8.11 - libarchive 3.8.11 zlib/1.3.2 liblzma/5.8.5 bz2lib/1.0.8 liblz4/1.11.1 libzstd/1.6.0 libxml2/2.15.4 CommonCrypto/system libb2/bundled",
+  "retained_repeats": 3,
+  "formats": [
+    "tar",
+    "gzip",
+    "zstd",
+    "lz4",
+    "xz",
+    "zip"
+  ],
+  "reference_tar_format": "pax",
+  "workloads": {
+    "mixed-content": {
+      "files": 5,
+      "dirs": 5,
+      "raw_bytes": 81384638,
+      "inventory_sha256": "af41547f89fbd06cb598af82e96e1239559f9eb4eb57997305ffe45136d42596",
+      "results": {
+        "gzip": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 3.991008990999944,
+              "peak_working_set_bytes": 2093056
+            },
+            "extract": {
+              "seconds": 0.5254965929999571,
+              "peak_working_set_bytes": 1740800
+            },
+            "median_archive_bytes": 32793781,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 4.135334579000073,
+                  "peak_working_set_bytes": 2093056
+                },
+                {
+                  "seconds": 3.7259235730000455,
+                  "peak_working_set_bytes": 2080768
+                },
+                {
+                  "seconds": 3.991008990999944,
+                  "peak_working_set_bytes": 2101248
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.5254965929999571,
+                  "peak_working_set_bytes": 1740800
+                },
+                {
+                  "seconds": 0.4144845680000344,
+                  "peak_working_set_bytes": 1740800
+                },
+                {
+                  "seconds": 0.6037006070000643,
+                  "peak_working_set_bytes": 1753088
+                }
+              ],
+              "archive_bytes": [
+                32793781,
+                32793781,
+                32793781
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 4.114101841999968,
+              "peak_working_set_bytes": 1806336
+            },
+            "extract": {
+              "seconds": 0.45235507500001404,
+              "peak_working_set_bytes": 1568768
+            },
+            "median_archive_bytes": 32825973,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 6.066382134999969,
+                  "peak_working_set_bytes": 1802240
+                },
+                {
+                  "seconds": 4.114101841999968,
+                  "peak_working_set_bytes": 1806336
+                },
+                {
+                  "seconds": 3.9135118660000217,
+                  "peak_working_set_bytes": 1826816
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.5290680630000111,
+                  "peak_working_set_bytes": 1523712
+                },
+                {
+                  "seconds": 0.4196020709999857,
+                  "peak_working_set_bytes": 1568768
+                },
+                {
+                  "seconds": 0.45235507500001404,
+                  "peak_working_set_bytes": 1617920
+                }
+              ],
+              "archive_bytes": [
+                32825973,
+                32825973,
+                32825973
+              ]
+            }
+          }
+        },
+        "lz4": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.28585307399998783,
+              "peak_working_set_bytes": 14155776
+            },
+            "extract": {
+              "seconds": 0.12332075199998371,
+              "peak_working_set_bytes": 14102528
+            },
+            "median_archive_bytes": 46678252,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.3075475850000089,
+                  "peak_working_set_bytes": 14147584
+                },
+                {
+                  "seconds": 0.28585307399998783,
+                  "peak_working_set_bytes": 14209024
+                },
+                {
+                  "seconds": 0.2739076650000243,
+                  "peak_working_set_bytes": 14155776
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.12332075199998371,
+                  "peak_working_set_bytes": 14102528
+                },
+                {
+                  "seconds": 0.5993021880000242,
+                  "peak_working_set_bytes": 14102528
+                },
+                {
+                  "seconds": 0.11400293400004102,
+                  "peak_working_set_bytes": 14102528
+                }
+              ],
+              "archive_bytes": [
+                46678252,
+                46678252,
+                46678252
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.2876761690000649,
+              "peak_working_set_bytes": 2015232
+            },
+            "extract": {
+              "seconds": 0.16246162799996,
+              "peak_working_set_bytes": 2162688
+            },
+            "median_archive_bytes": 46821796,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.6408396829999674,
+                  "peak_working_set_bytes": 2027520
+                },
+                {
+                  "seconds": 0.270571173999997,
+                  "peak_working_set_bytes": 1982464
+                },
+                {
+                  "seconds": 0.2876761690000649,
+                  "peak_working_set_bytes": 2015232
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.8083150410000144,
+                  "peak_working_set_bytes": 2162688
+                },
+                {
+                  "seconds": 0.16246162799996,
+                  "peak_working_set_bytes": 2134016
+                },
+                {
+                  "seconds": 0.14937611300001663,
+                  "peak_working_set_bytes": 2162688
+                }
+              ],
+              "archive_bytes": [
+                46821796,
+                46821796,
+                46821796
+              ]
+            }
+          }
+        },
+        "tar": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.22919128600005934,
+              "peak_working_set_bytes": 1675264
+            },
+            "extract": {
+              "seconds": 0.15351104699993812,
+              "peak_working_set_bytes": 1613824
+            },
+            "median_archive_bytes": 81403392,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.22919128600005934,
+                  "peak_working_set_bytes": 1654784
+                },
+                {
+                  "seconds": 0.5524864090000392,
+                  "peak_working_set_bytes": 1675264
+                },
+                {
+                  "seconds": 0.15638414900001862,
+                  "peak_working_set_bytes": 1691648
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.14367610900001182,
+                  "peak_working_set_bytes": 1617920
+                },
+                {
+                  "seconds": 0.4748345560000189,
+                  "peak_working_set_bytes": 1601536
+                },
+                {
+                  "seconds": 0.15351104699993812,
+                  "peak_working_set_bytes": 1613824
+                }
+              ],
+              "archive_bytes": [
+                81403392,
+                81403392,
+                81403392
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.20012151299999914,
+              "peak_working_set_bytes": 1347584
+            },
+            "extract": {
+              "seconds": 0.2398622559999808,
+              "peak_working_set_bytes": 1462272
+            },
+            "median_archive_bytes": 81391616,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.28079472000001715,
+                  "peak_working_set_bytes": 1331200
+                },
+                {
+                  "seconds": 0.20012151299999914,
+                  "peak_working_set_bytes": 1363968
+                },
+                {
+                  "seconds": 0.18832247600005303,
+                  "peak_working_set_bytes": 1347584
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.2398622559999808,
+                  "peak_working_set_bytes": 1474560
+                },
+                {
+                  "seconds": 0.13824230299996998,
+                  "peak_working_set_bytes": 1445888
+                },
+                {
+                  "seconds": 0.3218195279999918,
+                  "peak_working_set_bytes": 1462272
+                }
+              ],
+              "archive_bytes": [
+                81391616,
+                81391616,
+                81391616
+              ]
+            }
+          }
+        },
+        "xz": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 42.517758361999995,
+              "peak_working_set_bytes": 99422208
+            },
+            "extract": {
+              "seconds": 1.2464341879999665,
+              "peak_working_set_bytes": 10178560
+            },
+            "median_archive_bytes": 23697728,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 63.459152792,
+                  "peak_working_set_bytes": 99422208
+                },
+                {
+                  "seconds": 42.517758361999995,
+                  "peak_working_set_bytes": 99422208
+                },
+                {
+                  "seconds": 36.65146150399994,
+                  "peak_working_set_bytes": 99364864
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 1.2464341879999665,
+                  "peak_working_set_bytes": 10178560
+                },
+                {
+                  "seconds": 1.139393491000078,
+                  "peak_working_set_bytes": 10166272
+                },
+                {
+                  "seconds": 1.2816321020000032,
+                  "peak_working_set_bytes": 10194944
+                }
+              ],
+              "archive_bytes": [
+                23697728,
+                23697728,
+                23697728
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 46.252739358999975,
+              "peak_working_set_bytes": 99094528
+            },
+            "extract": {
+              "seconds": 1.367425561999994,
+              "peak_working_set_bytes": 9990144
+            },
+            "median_archive_bytes": 23705856,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 52.48605543399992,
+                  "peak_working_set_bytes": 99094528
+                },
+                {
+                  "seconds": 46.252739358999975,
+                  "peak_working_set_bytes": 99135488
+                },
+                {
+                  "seconds": 35.488575112000035,
+                  "peak_working_set_bytes": 99061760
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 1.367425561999994,
+                  "peak_working_set_bytes": 9990144
+                },
+                {
+                  "seconds": 2.237874412999986,
+                  "peak_working_set_bytes": 9986048
+                },
+                {
+                  "seconds": 1.1909418449999976,
+                  "peak_working_set_bytes": 9994240
+                }
+              ],
+              "archive_bytes": [
+                23705856,
+                23705856,
+                23705856
+              ]
+            }
+          }
+        },
+        "zip": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 3.9523491410000133,
+              "peak_working_set_bytes": 2064384
+            },
+            "extract": {
+              "seconds": 0.421269714999994,
+              "peak_working_set_bytes": 2048000
+            },
+            "median_archive_bytes": 32792840,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 5.613423477999959,
+                  "peak_working_set_bytes": 2023424
+                },
+                {
+                  "seconds": 3.9523491410000133,
+                  "peak_working_set_bytes": 2072576
+                },
+                {
+                  "seconds": 3.2982876229999647,
+                  "peak_working_set_bytes": 2064384
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 1.116902696000011,
+                  "peak_working_set_bytes": 2048000
+                },
+                {
+                  "seconds": 0.421269714999994,
+                  "peak_working_set_bytes": 2048000
+                },
+                {
+                  "seconds": 0.3400070789999745,
+                  "peak_working_set_bytes": 2031616
+                }
+              ],
+              "archive_bytes": [
+                32792840,
+                32792840,
+                32792840
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 4.914559593999911,
+              "peak_working_set_bytes": 1912832
+            },
+            "extract": {
+              "seconds": 0.5200492550000035,
+              "peak_working_set_bytes": 1642496
+            },
+            "median_archive_bytes": 32822501,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 5.462067741999988,
+                  "peak_working_set_bytes": 1921024
+                },
+                {
+                  "seconds": 4.2506867539999575,
+                  "peak_working_set_bytes": 1912832
+                },
+                {
+                  "seconds": 4.914559593999911,
+                  "peak_working_set_bytes": 1884160
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.42285531599998194,
+                  "peak_working_set_bytes": 1642496
+                },
+                {
+                  "seconds": 0.5200492550000035,
+                  "peak_working_set_bytes": 1622016
+                },
+                {
+                  "seconds": 0.9474788389999276,
+                  "peak_working_set_bytes": 1699840
+                }
+              ],
+              "archive_bytes": [
+                32822501,
+                32822501,
+                32822501
+              ]
+            }
+          }
+        },
+        "zstd": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.6630929579999929,
+              "peak_working_set_bytes": 5410816
+            },
+            "extract": {
+              "seconds": 0.2033378090000042,
+              "peak_working_set_bytes": 4460544
+            },
+            "median_archive_bytes": 31927876,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.6300322649999544,
+                  "peak_working_set_bytes": 5484544
+                },
+                {
+                  "seconds": 0.6630929579999929,
+                  "peak_working_set_bytes": 5410816
+                },
+                {
+                  "seconds": 0.70704591599997,
+                  "peak_working_set_bytes": 5402624
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.2033378090000042,
+                  "peak_working_set_bytes": 4448256
+                },
+                {
+                  "seconds": 0.24029391199997008,
+                  "peak_working_set_bytes": 4464640
+                },
+                {
+                  "seconds": 0.18195314100000815,
+                  "peak_working_set_bytes": 4460544
+                }
+              ],
+              "archive_bytes": [
+                31927876,
+                31927876,
+                31927876
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.9119673960000227,
+              "peak_working_set_bytes": 5046272
+            },
+            "extract": {
+              "seconds": 0.48312633799992,
+              "peak_working_set_bytes": 4153344
+            },
+            "median_archive_bytes": 31922837,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 1.4985253039999975,
+                  "peak_working_set_bytes": 5046272
+                },
+                {
+                  "seconds": 0.9119673960000227,
+                  "peak_working_set_bytes": 5050368
+                },
+                {
+                  "seconds": 0.6058544290000327,
+                  "peak_working_set_bytes": 4993024
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.61448718500003,
+                  "peak_working_set_bytes": 4182016
+                },
+                {
+                  "seconds": 0.48312633799992,
+                  "peak_working_set_bytes": 4153344
+                },
+                {
+                  "seconds": 0.15921264899998278,
+                  "peak_working_set_bytes": 4145152
+                }
+              ],
+              "archive_bytes": [
+                31922837,
+                31922837,
+                31922837
+              ]
+            }
+          }
+        }
+      }
+    },
+    "small-log-files": {
+      "files": 1000,
+      "dirs": 18,
+      "raw_bytes": 484116,
+      "inventory_sha256": "3ffd2108f66222db3d5af85f2bb48a641d379f4f03a01648b2d7c6c8ed3763ed",
+      "results": {
+        "gzip": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.11712990099999843,
+              "peak_working_set_bytes": 1961984
+            },
+            "extract": {
+              "seconds": 0.3271623980000413,
+              "peak_working_set_bytes": 1773568
+            },
+            "median_archive_bytes": 134577,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.12496577299998535,
+                  "peak_working_set_bytes": 2039808
+                },
+                {
+                  "seconds": 0.11712990099999843,
+                  "peak_working_set_bytes": 1961984
+                },
+                {
+                  "seconds": 0.11492800600001374,
+                  "peak_working_set_bytes": 1908736
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.462392631000057,
+                  "peak_working_set_bytes": 1773568
+                },
+                {
+                  "seconds": 0.3271623980000413,
+                  "peak_working_set_bytes": 1773568
+                },
+                {
+                  "seconds": 0.31436910299999,
+                  "peak_working_set_bytes": 1773568
+                }
+              ],
+              "archive_bytes": [
+                134577,
+                134577,
+                134577
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.06440512999995462,
+              "peak_working_set_bytes": 1740800
+            },
+            "extract": {
+              "seconds": 0.3054351650000626,
+              "peak_working_set_bytes": 1564672
+            },
+            "median_archive_bytes": 92949,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.05519183000001249,
+                  "peak_working_set_bytes": 1740800
+                },
+                {
+                  "seconds": 0.06440512999995462,
+                  "peak_working_set_bytes": 1830912
+                },
+                {
+                  "seconds": 0.06761056699997425,
+                  "peak_working_set_bytes": 1740800
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.2737971679999873,
+                  "peak_working_set_bytes": 1564672
+                },
+                {
+                  "seconds": 0.3104564959999152,
+                  "peak_working_set_bytes": 1536000
+                },
+                {
+                  "seconds": 0.3054351650000626,
+                  "peak_working_set_bytes": 1564672
+                }
+              ],
+              "archive_bytes": [
+                92949,
+                92949,
+                92949
+              ]
+            }
+          }
+        },
+        "lz4": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.09612333600000511,
+              "peak_working_set_bytes": 4182016
+            },
+            "extract": {
+              "seconds": 0.4386734020000631,
+              "peak_working_set_bytes": 4202496
+            },
+            "median_archive_bytes": 214325,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.09612333600000511,
+                  "peak_working_set_bytes": 4235264
+                },
+                {
+                  "seconds": 0.09548694600005092,
+                  "peak_working_set_bytes": 4182016
+                },
+                {
+                  "seconds": 0.2806804659999216,
+                  "peak_working_set_bytes": 4177920
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.4386734020000631,
+                  "peak_working_set_bytes": 4202496
+                },
+                {
+                  "seconds": 0.3956619560000263,
+                  "peak_working_set_bytes": 4202496
+                },
+                {
+                  "seconds": 0.4477714729999889,
+                  "peak_working_set_bytes": 4202496
+                }
+              ],
+              "archive_bytes": [
+                214325,
+                214325,
+                214325
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.04648849600005178,
+              "peak_working_set_bytes": 1732608
+            },
+            "extract": {
+              "seconds": 0.29808004799997434,
+              "peak_working_set_bytes": 1802240
+            },
+            "median_archive_bytes": 154880,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.04293805400004658,
+                  "peak_working_set_bytes": 1732608
+                },
+                {
+                  "seconds": 0.04648849600005178,
+                  "peak_working_set_bytes": 1732608
+                },
+                {
+                  "seconds": 0.049444950000065546,
+                  "peak_working_set_bytes": 1810432
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.29808004799997434,
+                  "peak_working_set_bytes": 1802240
+                },
+                {
+                  "seconds": 0.2815657190000138,
+                  "peak_working_set_bytes": 1794048
+                },
+                {
+                  "seconds": 0.33970061600007284,
+                  "peak_working_set_bytes": 1822720
+                }
+              ],
+              "archive_bytes": [
+                154880,
+                154880,
+                154880
+              ]
+            }
+          }
+        },
+        "tar": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.10360178600001291,
+              "peak_working_set_bytes": 1593344
+            },
+            "extract": {
+              "seconds": 0.37951156600001923,
+              "peak_working_set_bytes": 1634304
+            },
+            "median_archive_bytes": 2332160,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.12682896200010418,
+                  "peak_working_set_bytes": 1572864
+                },
+                {
+                  "seconds": 0.10139150199995584,
+                  "peak_working_set_bytes": 1658880
+                },
+                {
+                  "seconds": 0.10360178600001291,
+                  "peak_working_set_bytes": 1593344
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.37951156600001923,
+                  "peak_working_set_bytes": 1634304
+                },
+                {
+                  "seconds": 0.32795077400010086,
+                  "peak_working_set_bytes": 1634304
+                },
+                {
+                  "seconds": 0.6014335590000428,
+                  "peak_working_set_bytes": 1634304
+                }
+              ],
+              "archive_bytes": [
+                2332160,
+                2332160,
+                2332160
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.04653997200000504,
+              "peak_working_set_bytes": 1314816
+            },
+            "extract": {
+              "seconds": 0.2971195479999551,
+              "peak_working_set_bytes": 1400832
+            },
+            "median_archive_bytes": 1288192,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.04653997200000504,
+                  "peak_working_set_bytes": 1425408
+                },
+                {
+                  "seconds": 0.04152906299998449,
+                  "peak_working_set_bytes": 1314816
+                },
+                {
+                  "seconds": 0.04804504100002305,
+                  "peak_working_set_bytes": 1290240
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.3056988650000676,
+                  "peak_working_set_bytes": 1466368
+                },
+                {
+                  "seconds": 0.2767827600000601,
+                  "peak_working_set_bytes": 1400832
+                },
+                {
+                  "seconds": 0.2971195479999551,
+                  "peak_working_set_bytes": 1400832
+                }
+              ],
+              "archive_bytes": [
+                1288192,
+                1288192,
+                1288192
+              ]
+            }
+          }
+        },
+        "xz": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.4290017319999606,
+              "peak_working_set_bytes": 32759808
+            },
+            "extract": {
+              "seconds": 0.34100621900006445,
+              "peak_working_set_bytes": 4153344
+            },
+            "median_archive_bytes": 93876,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.44377904800001033,
+                  "peak_working_set_bytes": 32759808
+                },
+                {
+                  "seconds": 0.4290017319999606,
+                  "peak_working_set_bytes": 32845824
+                },
+                {
+                  "seconds": 0.4263675879999482,
+                  "peak_working_set_bytes": 32743424
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.3004314390000218,
+                  "peak_working_set_bytes": 4153344
+                },
+                {
+                  "seconds": 0.34100621900006445,
+                  "peak_working_set_bytes": 4153344
+                },
+                {
+                  "seconds": 0.4413670290000482,
+                  "peak_working_set_bytes": 4153344
+                }
+              ],
+              "archive_bytes": [
+                93876,
+                93876,
+                93876
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.26134995100005654,
+              "peak_working_set_bytes": 22880256
+            },
+            "extract": {
+              "seconds": 0.3071230470000046,
+              "peak_working_set_bytes": 2826240
+            },
+            "median_archive_bytes": 70256,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.24394911000001684,
+                  "peak_working_set_bytes": 22835200
+                },
+                {
+                  "seconds": 0.26650850799990167,
+                  "peak_working_set_bytes": 22880256
+                },
+                {
+                  "seconds": 0.26134995100005654,
+                  "peak_working_set_bytes": 22904832
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.3071230470000046,
+                  "peak_working_set_bytes": 2838528
+                },
+                {
+                  "seconds": 0.34152577900010783,
+                  "peak_working_set_bytes": 2789376
+                },
+                {
+                  "seconds": 0.2860801159999937,
+                  "peak_working_set_bytes": 2826240
+                }
+              ],
+              "archive_bytes": [
+                70256,
+                70256,
+                70256
+              ]
+            }
+          }
+        },
+        "zip": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.13140229900000122,
+              "peak_working_set_bytes": 1871872
+            },
+            "extract": {
+              "seconds": 0.39765191399999367,
+              "peak_working_set_bytes": 2031616
+            },
+            "median_archive_bytes": 425735,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.20005281700002797,
+                  "peak_working_set_bytes": 1871872
+                },
+                {
+                  "seconds": 0.11529661899999155,
+                  "peak_working_set_bytes": 1798144
+                },
+                {
+                  "seconds": 0.13140229900000122,
+                  "peak_working_set_bytes": 1892352
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.39765191399999367,
+                  "peak_working_set_bytes": 2031616
+                },
+                {
+                  "seconds": 0.33900201699998433,
+                  "peak_working_set_bytes": 2048000
+                },
+                {
+                  "seconds": 0.43118854399995143,
+                  "peak_working_set_bytes": 2007040
+                }
+              ],
+              "archive_bytes": [
+                425735,
+                425735,
+                425735
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.06826090399999885,
+              "peak_working_set_bytes": 2056192
+            },
+            "extract": {
+              "seconds": 0.29509929699997883,
+              "peak_working_set_bytes": 1888256
+            },
+            "median_archive_bytes": 364854,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.06552045299997644,
+                  "peak_working_set_bytes": 2056192
+                },
+                {
+                  "seconds": 0.06826090399999885,
+                  "peak_working_set_bytes": 2056192
+                },
+                {
+                  "seconds": 0.08693817800008219,
+                  "peak_working_set_bytes": 2056192
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.27360284500002763,
+                  "peak_working_set_bytes": 1900544
+                },
+                {
+                  "seconds": 0.29509929699997883,
+                  "peak_working_set_bytes": 1884160
+                },
+                {
+                  "seconds": 0.31241168099995775,
+                  "peak_working_set_bytes": 1888256
+                }
+              ],
+              "archive_bytes": [
+                364854,
+                364854,
+                364854
+              ]
+            }
+          }
+        },
+        "zstd": {
+          "bsdtar": {
+            "pack": {
+              "seconds": 0.09535243400000581,
+              "peak_working_set_bytes": 4988928
+            },
+            "extract": {
+              "seconds": 0.37509478699996635,
+              "peak_working_set_bytes": 4272128
+            },
+            "median_archive_bytes": 124697,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.08999485799995455,
+                  "peak_working_set_bytes": 5009408
+                },
+                {
+                  "seconds": 0.09535243400000581,
+                  "peak_working_set_bytes": 4988928
+                },
+                {
+                  "seconds": 0.13606244599998263,
+                  "peak_working_set_bytes": 4960256
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.40636204899999484,
+                  "peak_working_set_bytes": 4272128
+                },
+                {
+                  "seconds": 0.3620574899999838,
+                  "peak_working_set_bytes": 4272128
+                },
+                {
+                  "seconds": 0.37509478699996635,
+                  "peak_working_set_bytes": 4272128
+                }
+              ],
+              "archive_bytes": [
+                124697,
+                124697,
+                124697
+              ]
+            }
+          },
+          "crimpbit": {
+            "pack": {
+              "seconds": 0.04746985300005235,
+              "peak_working_set_bytes": 3649536
+            },
+            "extract": {
+              "seconds": 0.3092577510000183,
+              "peak_working_set_bytes": 2891776
+            },
+            "median_archive_bytes": 92245,
+            "cross_extraction_verified": true,
+            "samples": {
+              "pack": [
+                {
+                  "seconds": 0.04621715799999038,
+                  "peak_working_set_bytes": 3649536
+                },
+                {
+                  "seconds": 0.051540506999913305,
+                  "peak_working_set_bytes": 3735552
+                },
+                {
+                  "seconds": 0.04746985300005235,
+                  "peak_working_set_bytes": 3649536
+                }
+              ],
+              "extract": [
+                {
+                  "seconds": 0.28388130999996974,
+                  "peak_working_set_bytes": 2875392
+                },
+                {
+                  "seconds": 0.3092577510000183,
+                  "peak_working_set_bytes": 2899968
+                },
+                {
+                  "seconds": 0.3328382590000274,
+                  "peak_working_set_bytes": 2891776
+                }
+              ],
+              "archive_bytes": [
+                92245,
+                92245,
+                92245
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

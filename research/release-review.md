@@ -1,6 +1,6 @@
 # Release review
 
-The release evidence uses source revision `2c9dcae` and locked dependencies. It records the build under test, the standard tools it exchanges data with, the input fingerprints, and the retained benchmark samples. The native macOS workflow is the remaining platform check for the current code. [Roadmap](../ROADMAP.md), [macOS workflow](../.github/workflows/macos-evidence.yml)
+The release evidence records the source revision, locked build, reference tools, input fingerprints, and retained benchmark samples. [Roadmap](../ROADMAP.md), [macOS workflow](../.github/workflows/macos-evidence.yml)
 
 | Roadmap requirement | Current evidence |
 | --- | --- |
@@ -10,7 +10,7 @@ The release evidence uses source revision `2c9dcae` and locked dependencies. It 
 | Directory archives | Raw tar, compressed tar, and ZIP support pack, list, and extract. Tests cover path collisions, late errors, size budgets, CRC checks, and competing publishers. The >4 GiB check covers ZIP64 and tar+Zstandard with independent readers. [Archive validation](archive-design.md) |
 | Reproducible size, speed, and resource comparisons | The release run retains three trials for each archive format, workload, and tool combination. It checks restored file content and directory structure and verifies both directions with libarchive. The focused experiments record the extraction and codec trade-offs separately. [Archive measurements](archive-benchmarks.md), [Codec measurements](codec-candidates.md) |
 
-## Same-revision evidence
+## Windows and Ubuntu evidence
 
 Both builds used Rust 1.101.0. The archive runs used the same pinned input files and produced the same two workload inventory fingerprints across platforms. Each platform retained 72 trials across six archive formats, two workloads, two tools, and three repetitions. Each trial measured a pack and an extraction and checked the restored tree.
 
@@ -25,4 +25,18 @@ An isolated Windows install using `cargo install --locked --path .` also passed 
 
 ## Native macOS evidence
 
-The manual workflow builds and tests this code on Apple Silicon and Intel and runs the same verified release evidence suite. Its checker binds the artifact data to the runner architecture, checkout revision, Crimpbit binary fingerprint, and pinned corpus. Native results for the current branch require a Mac or an authorized GitHub runner that can access the branch. The public repository's existing green CI runs cover older revisions. [macOS workflow](../.github/workflows/macos-evidence.yml), [Release evidence checker](experiments/check_release_evidence.py)
+Both native macOS jobs passed. The revisions in the table use the same Rust source, tests, locked dependencies, and evidence scripts as the Windows and Ubuntu builds at `2c9dcae`. Both Mac runs matched the pinned corpus hashes and workload inventories from those builds. The checker binds each artifact to the checkout revision, runner architecture, and executable fingerprint. [Apple Silicon job](https://github.com/superflyad/crimpbit/actions/runs/52973563034/job/164015165158), [Intel job](https://github.com/superflyad/crimpbit/actions/runs/52977482327/job/164028249511), [Evidence checker](experiments/check_release_evidence.py)
+
+| Environment | Tested revision | Rust tests | Codec pipeline profiles | Independent archive cases | Retained benchmark trials |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Apple Silicon, macOS 15.8.3](experiments/release-audit-d8609f3/macos-arm64/) | `d8609f3` | 25 | 5 | 25 | 72 |
+| [Intel, macOS 15.8.3](experiments/release-audit-06dc4a6/macos-x86_64/) | `06dc4a6` | 25 | 5 | 25 | 72 |
+
+These mixed-content tar+LZ4 medians give the pack time, peak resident memory, and archive size for each tool. The raw reports include all six formats, both workloads, and extraction results. Each comparison uses the reference build on that runner. [Apple Silicon benchmark](experiments/release-audit-d8609f3/macos-arm64/archive-benchmark.json), [Intel benchmark](experiments/release-audit-06dc4a6/macos-x86_64/archive-benchmark.json)
+
+| Runner | Crimpbit | libarchive |
+| --- | ---: | ---: |
+| Apple Silicon | 172 ms, 3.1 MiB, 46,821,793 B | 183 ms, 14.3 MiB, 46,678,100 B |
+| Intel | 288 ms, 1.9 MiB, 46,821,796 B | 286 ms, 13.5 MiB, 46,678,252 B |
+
+The first attempt passed on Apple Silicon. Intel timed out while Homebrew compiled CMake from source, before running the tests. The second attempt used pinned conda-forge binaries for Intel and retained Homebrew for Apple Silicon. GitHub canceled both additional Apple Silicon jobs before assignment because of runner capacity. [First run](https://github.com/superflyad/crimpbit/actions/runs/52973563034), [Runner capacity result](https://github.com/superflyad/crimpbit/actions/runs/52977482327/job/164035788505), [macOS workflow](../.github/workflows/macos-evidence.yml)

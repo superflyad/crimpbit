@@ -1,0 +1,84 @@
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.192
+   Compiling bitflags v2.13.4
+   Compiling errno v0.3.15
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling rustix v1.1.7
+   Compiling getrandom v0.4.4
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling simd-adler32 v0.3.10
+   Compiling anstyle v1.0.15
+   Compiling anstyle-query v1.1.6
+   Compiling colorchoice v1.0.6
+   Compiling adler2 v2.0.1
+   Compiling miniz_oxide v0.9.1
+   Compiling anstream v1.0.1
+   Compiling crc32fast v1.5.6
+   Compiling zstd-sys v2.2.1+zstd.1.6.0
+   Compiling clap_lex v1.1.2
+   Compiling strsim v0.11.1
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling tempfile v3.27.0
+   Compiling clap_builder v4.6.10
+   Compiling renamore v0.3.2
+   Compiling indexmap v2.15.0
+   Compiling zstd-safe v8.5.0
+   Compiling liblzma-sys v0.4.11
+   Compiling filetime v0.2.30
+   Compiling lz4-sys v1.11.1+lz4-1.10.0
+   Compiling nix v0.32.0
+   Compiling flate2 v1.2.0
+   Compiling constant_time_eq v0.6.2
+   Compiling zeroize v1.9.2
+   Compiling memchr v2.8.4
+   Compiling typed-path v0.13.0
+   Compiling lz4 v1.28.1
+   Compiling clap v4.6.10
+   Compiling tar v0.4.47
+   Compiling liblzma v0.4.9
+   Compiling zip v9.10.1
+   Compiling zstd v0.14.6
+   Compiling anyhow v1.0.105
+   Compiling zlib-rs v0.6.10
+   Compiling crimpbit v0.1.0 (/Users/runner/work/crimpbit/crimpbit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.26s
+     Running unittests src/main.rs (target/debug/build/crimpbit/bc3b52e0710cbba6/out/crimpbit-bc3b52e0710cbba6)
+
+running 1 test
+test parallel::tests::shuts_down_workers_when_writing_a_chunk_fails ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cli.rs (target/debug/build/crimpbit/7b2dedca1e4cfc8b/out/cli-7b2dedca1e4cfc8b)
+
+running 24 tests
+test archive_extraction_revisits_directories_and_flushes_file_writes ... ok
+test competing_archive_extractions_publish_exactly_one_complete_tree ... ok
+test decompresses_multiple_members_from_another_gzip_tool ... ok
+test archive_extraction_preserves_distinct_directories_or_rejects_filesystem_aliases ... ok
+test lz4_handles_shared_metadata_empty_blocks_and_multiple_frames ... ok
+test decoded_byte_limit_is_exact_and_still_checks_integrity_in_both_formats ... ok
+test refuses_to_replace_an_existing_destination ... ok
+test rejects_gzip_only_worker_settings_for_zstandard ... ok
+test rejects_zstandard_windows_above_the_decoder_limit ... ok
+test parallel_chunks_form_one_gzip_member_at_block_boundaries ... ok
+test removes_temporary_output_after_a_gzip_checksum_error ... ok
+test supports_concatenated_zstandard_frames_with_skippable_metadata ... ok
+test round_trips_a_binary_file_and_keeps_the_source ... ok
+test tar_directory_workflows_round_trip_every_codec_and_skip_live_output ... ok
+test pipe_failures_report_errors_and_respect_the_output_budget ... ok
+test compresses_and_decompresses_binary_pipes_without_status_text ... ok
+test xz_handles_stream_padding_and_applies_one_budget_across_streams ... ok
+test xz_rejects_an_advertised_dictionary_above_the_memory_limit ... ok
+test tar_byte_budget_and_late_checks_precede_directory_publication ... ok
+test tar_rejects_unsafe_paths_and_conflicting_entries_without_leaving_a_tree ... ok
+test zip_rejects_unsupported_entries_and_accepts_an_empty_archive ... ok
+test zstandard_round_trip_uses_a_checksummed_frame_and_guesses_the_format_from_bytes ... ok
+test zip_workflow_checks_payload_budget_and_crc_before_publishing ... ok
+test verifies_files_and_stdin_without_creating_output ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s

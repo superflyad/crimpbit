@@ -33,7 +33,7 @@ The directory check covers implicit directories created for file paths as well a
 
 1. The archive harness checks both directions against independent tar and ZIP readers, with UTF-8 names, long nested paths, an empty file, and empty directories.
 2. The CLI suite exercises malformed paths, unsupported types, conflicting entries, truncated streams, CRC corruption, exact output budgets, and two competing extractions.
-3. Windows and Ubuntu under WSL2 passed the current CLI suite and cross-tool checks. Native macOS validation remains open.
+3. Windows, Ubuntu under WSL2, and native macOS on Apple Silicon and Intel passed the CLI suite and cross-tool checks. [Release review](release-review.md)
 4. The benchmark compares archive size, pack and extract time, and process memory on two directory workloads. It verifies file contents and directory structure after each extraction. [Archive measurements](archive-benchmarks.md)
 
 The intended advantage is consistent handling across codecs and archives. A script should be able to set an extraction budget and rely on the same destination policy regardless of format.

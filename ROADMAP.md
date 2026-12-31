@@ -20,7 +20,7 @@ The [codec research](research/implementations.md) records the reasons for these 
 1. **Multiple formats through one CLI.** Explicit format selection, stream detection, no-clobber file output, and decoded-byte limits work for all four codecs. The [first format milestone](research/format-foundation.md) records the compatibility tests and benchmark.
 2. **Files and pipelines.** All four formats support binary stdin/stdout and a `verify` command. Decoded-byte budgets work across those entry points. The [pipeline report](research/pipelines.md) records cross-tool checks and late-error behavior.
 3. **Files, directories, and archives.** Pack, list, and extract work for raw and compressed tar and ZIP. The [archive validation record](research/archive-design.md) tracks compatibility and workflow boundaries.
-4. **Practical choices and repeatable results.** The [archive benchmark](research/archive-benchmarks.md) measures time, size, and process memory against libarchive on Windows and Linux under WSL2. The codec and parallel gzip reports cover single-file trade-offs. The [release review](research/release-review.md) links the checked Windows and Ubuntu evidence and tracks the remaining native Apple Silicon and Intel validation.
+4. **Practical choices and repeatable results.** The [archive benchmark](research/archive-benchmarks.md) measures time, size, and process memory against libarchive on Windows and Linux under WSL2. The codec and parallel gzip reports cover single-file trade-offs. The [release review](research/release-review.md) links verified Windows, Ubuntu under WSL2, and native Apple Silicon and Intel results.
 
 ## Codec decisions
 
