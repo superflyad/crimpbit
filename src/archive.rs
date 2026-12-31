@@ -13,6 +13,7 @@ mod zip_archive;
 
 const TAR_BLOCK: usize = 512;
 const MAX_TAR_METADATA: u64 = 64 * 1024;
+const EXTRACT_BUFFER_SIZE: usize = 64 * 1024;
 
 #[derive(Clone, Copy, ValueEnum)]
 pub enum PackFormat {
@@ -249,13 +250,17 @@ fn write_entry(
         parent.clone_into(last_directory);
     }
     if !directory {
-        let file = OpenOptions::new()
+        let mut file = OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&path)?;
-        let mut writer = BufWriter::with_capacity(64 * 1024, file);
-        consume_entry(data, size, &mut writer)?;
-        writer.flush()?;
+        if size >= EXTRACT_BUFFER_SIZE as u64 {
+            let mut writer = BufWriter::with_capacity(EXTRACT_BUFFER_SIZE, file);
+            consume_entry(data, size, &mut writer)?;
+            writer.flush()?;
+        } else {
+            consume_entry(data, size, &mut file)?;
+        }
     }
     Ok(())
 }
