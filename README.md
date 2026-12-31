@@ -24,6 +24,14 @@ By default, compression appends `.gz` and decompression removes it. Use `--outpu
 
 Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It makes a decompressed file available only after validating the gzip stream.
 
+### Experimental parallel compression
+
+```sh
+crimpbit compress example.txt --threads 4 --block-size-kib 128 --output parallel.gz
+```
+
+Passing `--threads` selects the parallel prototype, with 1–32 workers and a default chunk size of 128 KiB. Each worker keeps at most one chunk in flight. The output is a standard gzip member that ordinary gzip readers can decompress. Omitting `--threads` selects the original serial encoder.
+
 ## Build and contribute
 
 Build the release binary with `cargo build --release --locked`. Find it at `target/release/crimpbit.exe` on Windows or `target/release/crimpbit` on macOS and Linux.

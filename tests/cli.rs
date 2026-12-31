@@ -1,6 +1,9 @@
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Output};
+
+use flate2::bufread::GzDecoder;
 
 // Independent gzip fixtures generated with Python's standard library.
 const FIRST_MEMBER: &[u8] = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\x4b\xcb\x2c\x2a\x2e\x51\
@@ -95,4 +98,62 @@ fn removes_temporary_output_after_a_gzip_checksum_error() {
     assert!(!output.status.success());
     assert!(!directory.join("corrupt").exists());
     assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
+}
+
+#[test]
+fn parallel_chunks_form_one_gzip_member_at_block_boundaries() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let block_size = 32 * 1024;
+    let mut state = 0x863d_0421_u32;
+    let history: Vec<u8> = (0..block_size)
+        .map(|_| {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        })
+        .collect();
+    // Each repeated 16 KiB region is within the history window across chunk boundaries.
+    let input = [history.as_slice(), &history[block_size / 2..].repeat(8)].concat();
+    for (size, level) in [
+        (0, "6"),
+        (block_size - 1, "0"),
+        (block_size, "6"),
+        (block_size + 1, "9"),
+        (input.len() - 1, "6"),
+    ] {
+        let original = &input[..size];
+        fs::write(directory.join("source"), original).unwrap();
+        assert_success(run(
+            directory,
+            &[
+                "compress",
+                "source",
+                "--threads",
+                "3",
+                "--block-size-kib",
+                "32",
+                "--level",
+                level,
+            ],
+        ));
+
+        let gzip = fs::read(directory.join("source.gz")).unwrap();
+        let mut decoder = GzDecoder::new(gzip.as_slice());
+        let mut restored = Vec::new();
+        decoder.read_to_end(&mut restored).unwrap();
+        assert_eq!(restored, original);
+        assert!(
+            decoder.into_inner().is_empty(),
+            "found bytes after the first gzip member"
+        );
+        if size == input.len() - 1 {
+            assert!(
+                gzip.len() < block_size + 2048,
+                "cross-chunk history was lost"
+            );
+        }
+        fs::remove_file(directory.join("source.gz")).unwrap();
+    }
 }

@@ -143,8 +143,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "crc32fast",
  "flate2",
  "tempfile",
+ "zlib-rs",
 ]
 
 [[package]]

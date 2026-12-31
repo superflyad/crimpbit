@@ -11,5 +11,7 @@ categories = ["command-line-utilities", "compression"]
 [dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
+crc32fast = "1"
 flate2 = "1"
 tempfile = "3"
+zlib-rs = { version = "0.6.10", default-features = false, features = ["std"] }

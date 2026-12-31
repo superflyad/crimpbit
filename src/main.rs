@@ -9,6 +9,8 @@ use flate2::bufread::MultiGzDecoder;
 use flate2::write::GzEncoder;
 use tempfile::NamedTempFile;
 
+mod parallel;
+
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
@@ -28,6 +30,12 @@ enum Command {
         /// Compression level from 0 (store) to 9 (highest effort).
         #[arg(short, long, default_value_t = 6, value_parser = clap::value_parser!(u32).range(0..=9))]
         level: u32,
+        /// Enable experimental parallel gzip with this many workers.
+        #[arg(short = 'p', long, value_parser = clap::value_parser!(u16).range(1..=32))]
+        threads: Option<u16>,
+        /// Parallel chunk size in KiB, from 32 to 4096 (default 128).
+        #[arg(long, requires = "threads", value_parser = clap::value_parser!(u16).range(32..=4096))]
+        block_size_kib: Option<u16>,
     },
     /// Decompress a gzip file.
     Decompress {
@@ -45,6 +53,8 @@ fn main() -> Result<()> {
             input,
             output,
             level,
+            threads,
+            block_size_kib,
         } => {
             let output = output.unwrap_or_else(|| {
                 let mut name = input.as_os_str().to_os_string();
@@ -53,6 +63,16 @@ fn main() -> Result<()> {
             });
 
             write_output(&input, &output, |mut input, output| {
+                if let Some(threads) = threads {
+                    let block_size = usize::from(block_size_kib.unwrap_or(128)) * 1024;
+                    return parallel::compress(
+                        input,
+                        output,
+                        level,
+                        usize::from(threads),
+                        block_size,
+                    );
+                }
                 let mut encoder = GzEncoder::new(output, Compression::new(level));
                 io::copy(&mut input, &mut encoder).context("could not compress gzip data")?;
                 encoder.finish().context("could not finish gzip stream")?;
