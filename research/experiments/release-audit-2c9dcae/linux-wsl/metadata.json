@@ -1,0 +1,14 @@
+{
+  "commit": "2c9dcae0fbce6b81ed74c6289a11e6141473c49d",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "system": "Linux",
+  "machine": "x86_64",
+  "cpu_count": 16,
+  "python": "3.12.3",
+  "crimpbit_sha256": "5d11e0e606683eaf6fd1a366b7c446475f5e45c49e9a5be1b3ff0d37b654cb88",
+  "corpus_sha256": {
+    "silesia.zip": "7d1dd71bfecda66a0ca30d863ed031809f67ecf12717a60fe72c1cc39e28434e",
+    "HDFS_2k.log": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+    "Spark_2k.log": "2e8b9a37fc5c238253e0b8e18a8bd5e489671def91767ae1192d28c8e1f95901"
+  }
+}

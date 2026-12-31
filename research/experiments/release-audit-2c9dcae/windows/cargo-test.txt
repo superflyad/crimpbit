@@ -1,0 +1,34 @@
+
+running 1 test
+test parallel::tests::shuts_down_workers_when_writing_a_chunk_fails ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 24 tests
+test rejects_gzip_only_worker_settings_for_zstandard ... ok
+test decompresses_multiple_members_from_another_gzip_tool ... ok
+test rejects_zstandard_windows_above_the_decoder_limit ... ok
+test removes_temporary_output_after_a_gzip_checksum_error ... ok
+test supports_concatenated_zstandard_frames_with_skippable_metadata ... ok
+test refuses_to_replace_an_existing_destination ... ok
+test round_trips_a_binary_file_and_keeps_the_source ... ok
+test archive_extraction_revisits_directories_and_flushes_file_writes ... ok
+test lz4_handles_shared_metadata_empty_blocks_and_multiple_frames ... ok
+test competing_archive_extractions_publish_exactly_one_complete_tree ... ok
+test xz_rejects_an_advertised_dictionary_above_the_memory_limit ... ok
+test xz_handles_stream_padding_and_applies_one_budget_across_streams ... ok
+test archive_extraction_preserves_distinct_directories_or_rejects_filesystem_aliases ... ok
+test parallel_chunks_form_one_gzip_member_at_block_boundaries ... ok
+test decoded_byte_limit_is_exact_and_still_checks_integrity_in_both_formats ... ok
+test zstandard_round_trip_uses_a_checksummed_frame_and_guesses_the_format_from_bytes ... ok
+test zip_rejects_unsupported_entries_and_accepts_an_empty_archive ... ok
+test tar_rejects_unsafe_paths_and_conflicting_entries_without_leaving_a_tree ... ok
+test zip_workflow_checks_payload_budget_and_crc_before_publishing ... ok
+test verifies_files_and_stdin_without_creating_output ... ok
+test tar_directory_workflows_round_trip_every_codec_and_skip_live_output ... ok
+test pipe_failures_report_errors_and_respect_the_output_budget ... ok
+test compresses_and_decompresses_binary_pipes_without_status_text ... ok
+test tar_byte_budget_and_late_checks_precede_directory_publication ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s

@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "crimpbit_sha256": "5d11e0e606683eaf6fd1a366b7c446475f5e45c49e9a5be1b3ff0d37b654cb88",
+    "gnu_gzip_version": "gzip 1.12",
+    "zstd_version": "*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***",
+    "lz4_version": "*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***",
+    "xz_version": "xz (XZ Utils) 5.4.5\nliblzma 5.4.5"
+  },
+  "input_bytes": 1048589,
+  "input_sha256": "6188b42807edbb632e341fed04ee1835dfdd01ef10f7a0fb48e4f577d7d42931",
+  "profiles": {
+    "gzip": {
+      "crimpbit_encoded_bytes": 4422,
+      "reference_encoded_bytes": 4434,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "parallel-gzip": {
+      "crimpbit_encoded_bytes": 9492,
+      "reference_encoded_bytes": 4434,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "zstandard": {
+      "crimpbit_encoded_bytes": 380,
+      "reference_encoded_bytes": 380,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "lz4": {
+      "crimpbit_encoded_bytes": 4472,
+      "reference_encoded_bytes": 4404,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "xz": {
+      "crimpbit_encoded_bytes": 524,
+      "reference_encoded_bytes": 524,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    }
+  }
+}
