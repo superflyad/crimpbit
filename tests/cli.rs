@@ -917,7 +917,8 @@ fn archive_extraction_preserves_distinct_directories_or_rejects_filesystem_alias
             if aliases {
                 assert!(!output.status.success());
                 assert!(
-                    String::from_utf8_lossy(&output.stderr).contains("identify the same directory")
+                    String::from_utf8_lossy(&output.stderr)
+                        .contains("collides with an existing staging entry")
                 );
                 assert!(!destination.exists());
             } else {

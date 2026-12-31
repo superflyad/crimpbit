@@ -13,7 +13,6 @@ categories = ["command-line-utilities", "compression"]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crc32fast = "1"
-file-id = "0.2.3"
 flate2 = "1"
 liblzma = { version = "0.4.9", default-features = false, features = ["static"] }
 lz4 = "1.28.1"

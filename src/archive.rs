@@ -1,4 +1,4 @@
-use std::collections::{HashMap, hash_map};
+use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions, ReadDir};
 use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Seek, Write};
@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::ValueEnum;
-use file_id::FileId;
 use tar::{Archive, Builder, Entry, EntryType, Header};
 
 use crate::codec::{self, Format};
@@ -202,7 +201,7 @@ pub fn extract(input: &Path, destination: &Path, limit: Option<u64>) -> Result<(
         let mut directories = ExtractionDirectories {
             root,
             last: PathBuf::new(),
-            names: HashMap::new(),
+            children: vec![HashMap::new()],
         };
         read_archive(input, limit, |name, directory, size, data| {
             write_entry(&mut directories, name, directory, size, data)
@@ -241,7 +240,7 @@ fn stage_tree(destination: &Path, extract: impl FnOnce(&Path) -> Result<()>) -> 
 struct ExtractionDirectories<'a> {
     root: &'a Path,
     last: PathBuf,
-    names: HashMap<FileId, Box<OsStr>>,
+    children: Vec<HashMap<Box<OsStr>, usize>>,
 }
 
 impl ExtractionDirectories<'_> {
@@ -251,43 +250,31 @@ impl ExtractionDirectories<'_> {
         }
 
         let mut path = self.root.to_path_buf();
-        let mut last_components = self.last.components();
-        let mut known_prefix = true;
+        let mut parent = 0;
         for component in directory.components() {
             let name = component.as_os_str();
             path.push(name);
-            if known_prefix && last_components.next() == Some(component) {
+            if let Some(&child) = self.children[parent].get(name) {
+                parent = child;
                 continue;
             }
-            known_prefix = false;
 
+            // A name absent from this directory's index must create a new directory.
+            // The filesystem detects aliases, including case and normalization variants.
             match fs::create_dir(&path) {
                 Ok(()) => {}
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
-                    let metadata = path.symlink_metadata()?;
-                    ensure!(
-                        metadata.is_dir() && !is_link(&metadata),
-                        "archive directory conflicts with an existing entry"
+                    bail!(
+                        "archive directory component {name:?} collides with an existing staging entry"
                     );
                 }
                 Err(error) => return Err(error.into()),
             }
 
-            // The filesystem supplies the identity, including any case or normalization aliases.
-            // The parent has already been checked, so only this component's spelling is needed.
-            let id = file_id::get_file_id(&path).with_context(|| {
-                format!("could not identify staging directory {}", path.display())
-            })?;
-            match self.names.entry(id) {
-                hash_map::Entry::Vacant(entry) => {
-                    entry.insert(name.into());
-                }
-                hash_map::Entry::Occupied(entry) => ensure!(
-                    entry.get().as_ref() == name,
-                    "archive directory names {:?} and {name:?} identify the same directory",
-                    entry.get()
-                ),
-            }
+            let child = self.children.len();
+            self.children[parent].insert(name.into(), child);
+            self.children.push(HashMap::new());
+            parent = child;
         }
 
         directory.clone_into(&mut self.last);
