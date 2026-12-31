@@ -1,5 +1,5 @@
 use std::fs::{self, File, OpenOptions, ReadDir};
-use std::io::{self, BufRead, BufReader, Cursor, Read, Seek, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
@@ -195,8 +195,9 @@ pub fn list(input: &Path, output: &mut dyn Write, limit: Option<u64>) -> Result<
 
 pub fn extract(input: &Path, destination: &Path, limit: Option<u64>) -> Result<()> {
     stage_tree(destination, |root| {
+        let mut last_directory = PathBuf::new();
         read_archive(input, limit, |name, directory, size, data| {
-            write_entry(root, name, directory, size, data)
+            write_entry(root, name, directory, size, data, &mut last_directory)
         })
     })
 }
@@ -235,17 +236,26 @@ fn write_entry(
     directory: bool,
     size: u64,
     data: &mut dyn Read,
+    last_directory: &mut PathBuf,
 ) -> Result<()> {
     let path = root.join(name);
-    if directory {
-        fs::create_dir_all(&path)?;
+    let parent = if directory {
+        path.as_path()
     } else {
-        fs::create_dir_all(path.parent().context("entry is missing its parent")?)?;
-        let mut file = OpenOptions::new()
+        path.parent().context("entry is missing its parent")?
+    };
+    if parent != last_directory {
+        fs::create_dir_all(parent)?;
+        parent.clone_into(last_directory);
+    }
+    if !directory {
+        let file = OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&path)?;
-        consume_entry(data, size, &mut file)?;
+        let mut writer = BufWriter::with_capacity(64 * 1024, file);
+        consume_entry(data, size, &mut writer)?;
+        writer.flush()?;
     }
     Ok(())
 }

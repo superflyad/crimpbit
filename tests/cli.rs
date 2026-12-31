@@ -839,3 +839,40 @@ fn competing_archive_extractions_publish_exactly_one_complete_tree() {
     assert!(!restored.join(format!("{loser}.txt")).exists());
     assert_eq!(fs::read_dir(directory).unwrap().count(), 5);
 }
+
+#[test]
+fn archive_extraction_revisits_directories_and_flushes_file_writes() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let large = b"buffered file data\n".repeat(8192);
+    let entries = [
+        ("nested/branch/first", large.as_slice()),
+        ("other/middle", b"middle".as_slice()),
+        ("nested/branch/last", b"last".as_slice()),
+    ];
+
+    let mut tar = tar::Builder::new(Vec::new());
+    let file = fs::File::create(directory.join("ordered.zip")).unwrap();
+    let mut zip = zip::ZipWriter::new(file);
+    for (name, data) in entries {
+        let mut header = tar::Header::new_gnu();
+        header.set_size(data.len() as u64);
+        header.set_mode(0o644);
+        tar.append_data(&mut header, name, data).unwrap();
+
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(data).unwrap();
+    }
+    fs::write(directory.join("ordered.tar"), tar.into_inner().unwrap()).unwrap();
+    zip.finish().unwrap();
+
+    for archive in ["ordered.tar", "ordered.zip"] {
+        assert_success(run(directory, &["extract", archive, "-o", "restored"]));
+        let restored = directory.join("restored");
+        for (name, data) in entries {
+            assert_eq!(fs::read(restored.join(name)).unwrap(), data);
+        }
+        fs::remove_dir_all(restored).unwrap();
+    }
+}
