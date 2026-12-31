@@ -1,6 +1,6 @@
 # Directory archive benchmarks
 
-The archive commands use standard containers over existing codecs. These measurements test the file workflow around them, including input traversal, tar or ZIP framing, and writing a newly extracted directory. The comparison uses Crimpbit source commit `f98a466`, built in release mode with Rust 1.101.0, and the operating system's libarchive `bsdtar`.
+The archive commands use standard containers over existing codecs. These measurements test the file workflow around them, including input traversal, tar or ZIP framing, and writing a newly extracted directory. The original comparison uses Crimpbit source commit `f98a466`, built in release mode with Rust 1.101.0, and the operating system's libarchive `bsdtar`.
 
 ## Method
 
@@ -89,6 +89,66 @@ Crimpbit packed the mixed-content tree in 177 ms with a 5.9 MiB peak working set
 | small-log-files | ZIP | 364,854 / 433,887 | 23 / 23 | 28 / 33 | 4.1 / 6.6 | 3.5 / 6.5 |
 
 The source-tree digests matched Windows for both workloads. On mixed content, tar+LZ4 packed in 144 ms in both tools at the displayed precision. Crimpbit used 4.1 MiB peak RSS for the pack, versus libarchive's 15.8 MiB. Libarchive unpacked that archive in 75 ms and Crimpbit in 79 ms. Mixed-content extraction was faster in Crimpbit for gzip, XZ, and ZIP. Crimpbit extracted every small-log archive faster in this environment. [Linux under WSL2 raw measurements](experiments/archive-linux-wsl.json)
+
+## Extraction changes measured on Windows
+
+The earlier comparison identified Windows extraction as an area to improve. The follow-up held archive bytes fixed and shuffled four Crimpbit builds in every round. The baseline was `a68fbd3`. The first variant buffered each file writer at 64 KiB and explicitly flushed it. The second reused the last staging directory already created. The fourth build combined both changes, as implemented by `96f8ae0`. Each row shows the median of five retained trials after a warmup. The harness verified file contents and directory structure after every extraction. [Raw variant results](experiments/archive-extract-variants-windows.json)
+
+| Workload | Format | Baseline ms | Buffered ms | Directory reuse ms | Both ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| mixed-content | tar | 158 | 91 | 158 | 87 |
+| mixed-content | zstd | 262 | 188 | 219 | 194 |
+| mixed-content | zip | 352 | 260 | 362 | 277 |
+| small-log-files | tar | 673 | 671 | 424 | 422 |
+| small-log-files | zstd | 648 | 670 | 409 | 400 |
+| small-log-files | zip | 678 | 683 | 453 | 456 |
+
+Buffering provided most of the improvement on mixed content. Directory reuse provided most of the gain on the 1,000-file tree. The combined implementation reduced median elapsed time by 21–45% across the six cases. Its median peak working set changed by less than 0.1 MiB. The writer flush and archive validation still precede the exclusive directory rename.
+
+Build the baseline and current revisions in separate checkouts and give their executables distinct names. Pass both to the [extraction benchmark driver](experiments/archive_extract_benchmark.py) with the same `--silesia`, `--loghub`, and `--output` paths used by the archive benchmark. To isolate each change, apply only its corresponding edit from `96f8ae0` to the baseline. The driver records the input archive and binary hashes.
+
+A second run compared `96f8ae0` directly with Windows inbox libarchive on the same two workloads. Pairs are Crimpbit / bsdtar. Each tool extracted its own archives in the timed rounds. The warmup also checked both cross-extraction directions. [Windows follow-up results](experiments/archive-optimized-windows.json)
+
+| Workload | Format | Extract ms | Peak extract MiB |
+| --- | --- | ---: | ---: |
+| mixed-content | tar | 94 / 97 | 5.8 / 6.6 |
+| mixed-content | zstd | 167 / 160 | 7.9 / 8.6 |
+| mixed-content | zip | 271 / 205 | 5.9 / 6.7 |
+| small-log-files | tar | 395 / 514 | 5.8 / 6.6 |
+| small-log-files | zstd | 416 / 529 | 6.7 / 8.4 |
+| small-log-files | zip | 462 / 545 | 6.0 / 6.8 |
+
+Crimpbit reduced median extraction time by 15–23% on the small-log tree across all three formats. Mixed-content tar and tar+Zstandard were close, and libarchive retained an advantage on mixed-content ZIP. Crimpbit used less peak process memory in all six comparisons.
+
+### Tuning small-file writes on Linux under WSL2
+
+The initial Linux comparison found that buffering every file added about 4 ms to the small-log raw-tar extraction, even with directory reuse. A second comparison tested `a68fbd3`, `96f8ae0`, and `09af9ec` on identical archives in shuffled order. The last build bypasses the buffer for files smaller than 64 KiB. Each row is the median of nine retained trials. [Initial Linux samples](experiments/archive-extract-linux-wsl.json), [Size-aware Linux samples](experiments/archive-extract-adaptive-linux-wsl.json)
+
+| Workload | Format | Baseline ms | All files buffered ms | Size-aware buffering ms |
+| --- | --- | ---: | ---: | ---: |
+| mixed-content | tar | 35.2 | 35.8 | 32.8 |
+| mixed-content | zstd | 99.9 | 96.4 | 96.2 |
+| mixed-content | zip | 205.3 | 206.6 | 206.1 |
+| small-log-files | tar | 15.9 | 19.3 | 14.4 |
+| small-log-files | zstd | 18.5 | 17.4 | 15.5 |
+| small-log-files | zip | 25.5 | 26.8 | 22.1 |
+
+Size-aware buffering reduced the small-log medians by 10–17% compared with the baseline. It improved mixed-content tar and tar+Zstandard by a few milliseconds. Mixed-content ZIP remained within 1 ms of the baseline. The current binary passed 24 Rust tests, 25 independent archive checks, and five codec pipeline profiles on both Windows and Ubuntu under WSL2.
+
+### Size-aware Windows follow-up
+
+The Windows comparison was repeated with `09af9ec` using three retained trials per case. Pairs are Crimpbit / bsdtar. [Current Windows samples](experiments/archive-size-aware-windows.json)
+
+| Workload | Format | Extract ms | Peak extract MiB |
+| --- | --- | ---: | ---: |
+| mixed-content | tar | 94 / 94 | 5.8 / 6.6 |
+| mixed-content | zstd | 163 / 162 | 7.9 / 8.6 |
+| mixed-content | zip | 268 / 195 | 6.0 / 6.7 |
+| small-log-files | tar | 394 / 511 | 5.8 / 6.6 |
+| small-log-files | zstd | 417 / 524 | 6.6 / 8.4 |
+| small-log-files | zip | 453 / 550 | 6.0 / 6.7 |
+
+The current build extracted the Windows small-log tree 18–23% faster than libarchive in these three formats. The two mixed-content tar variants ran within 2 ms of libarchive, and libarchive remained faster on mixed-content ZIP.
 
 ## Practical choices
 

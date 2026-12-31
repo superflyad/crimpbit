@@ -19,6 +19,8 @@ Format detection belongs to the compressed stream. The archive layer owns entry 
 - Put a private staging directory beside the final destination so publication need not cross filesystems. Use a rename that fails atomically when the destination already exists. The current stable Rust toolchain has no stable directory no-replace API. The `renamore` wrapper exposes the required operation on Linux, macOS, and Windows. Test directory moves and collisions before adopting it. [Rust API status](https://doc.rust-lang.org/std/fs/fn.rename_noreplace.html), [renamore platform behavior](https://docs.rs/renamore/0.3.2/renamore/fn.rename_exclusive.html)
 - Count decoded archive bytes against the selected budget, including headers and padding. Finish reading the compression stream after parsing the tar end marker so checksum or frame errors can prevent publication. Staged extraction needs space for the complete restored tree next to the destination. Its final exclusive rename publishes that tree without copying its file data again.
 
+Extraction buffers writes for regular files of at least 64 KiB and flushes each buffer before publication. Smaller files use direct writes. It reuses the last staging directory path while processing adjacent entries.
+
 The archive integration tests passed on Windows and on ext4 in Ubuntu under WSL2. An attempted publish to an existing directory preserved it. Concurrent attempts to publish to the same destination left a complete tree from one caller.
 
 ## Evidence and remaining checks
@@ -53,3 +55,12 @@ ZIP is the portable exchange option. Crimpbit writes standard Deflate by default
 Crimpbit validates path components and file types before staging writes, verifies each file CRC, and checks that decoded sizes agree with the ZIP index. It rejects encrypted archives and unsupported entry methods. A directory-heavy archive can use filesystem space even when its decoded file payload sum is zero. Named ZIP and tar outputs use the same no-clobber publication policy.
 
 The external harness adds five ZIP cases on Windows with Python 3.14.4. Python read and CRC-tested Crimpbit's Stored and Deflate ZIPs produced on stdout. Crimpbit listed and extracted both methods produced by Python and extracted a file with a forced ZIP64 local header. CLI tests also cover an empty archive, two files sharing a ZIP byte budget, rejection of a symlink entry, a damaged Stored payload, and preservation of an existing extraction destination.
+
+## Members larger than 4 GiB
+
+A Windows run on `09af9ec` packed and restored a 4,294,967,809-byte file through ZIP64 and tar+Zstandard. The fixture contains nonzero markers at the beginning, at 2 GiB, across the 4 GiB boundary, and at the end. Python's ZIP reader and Python tarfile with upstream Zstandard independently recovered the same full-file SHA-256 as Crimpbit. Both exact budgets accepted the file. A one-byte-short budget failed and left the destination and staging paths absent. The fixture is sparse and highly compressible. It exercises size fields, integrity, and publication behavior. [Large-member driver](experiments/archive_large_member.py), [Windows result](experiments/archive-large-member-windows.json)
+
+```sh
+python research/experiments/archive_large_member.py --crimpbit path/to/crimpbit \
+  --zstd path/to/zstd --output path/to/large-member-results.json
+```

@@ -1,0 +1,45 @@
+{
+  "file_bytes": 4294967809,
+  "file_sha256": "605137df5b8d9b170a8644150bb17f13cfd0ecdbf1467aa0496432a870e5028b",
+  "sparse_source": true,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.4",
+  "zstd": "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***",
+  "crimpbit": "crimpbit 0.1.0",
+  "crimpbit_sha256": "ed9878cb6a0e90c83e8c3cd408cf85949d32c30315cfb200cba93397b7a89b8c",
+  "archives": {
+    "zip": {
+      "archive_bytes": 19542152,
+      "pack": {
+        "seconds": 2.3328801998868585,
+        "peak_working_set_bytes": 6217728,
+        "peak_commit_bytes": 1343488
+      },
+      "extract": {
+        "seconds": 2.8826074998360127,
+        "peak_working_set_bytes": 6234112,
+        "peak_commit_bytes": 1044480
+      },
+      "exact_limit": 4294967809,
+      "independent_and_crimpbit_sha256": "605137df5b8d9b170a8644150bb17f13cfd0ecdbf1467aa0496432a870e5028b",
+      "one_byte_short_left_no_output": true
+    },
+    "tar.zst": {
+      "archive_bytes": 131239,
+      "pack": {
+        "seconds": 3.0955183000769466,
+        "peak_working_set_bytes": 8646656,
+        "peak_commit_bytes": 4558848
+      },
+      "extract": {
+        "seconds": 2.3786394998896867,
+        "peak_working_set_bytes": 8040448,
+        "peak_commit_bytes": 3457024
+      },
+      "exact_limit": 4294969856,
+      "independent_and_crimpbit_sha256": "605137df5b8d9b170a8644150bb17f13cfd0ecdbf1467aa0496432a870e5028b",
+      "one_byte_short_left_no_output": true
+    }
+  },
+  "source_revision": "09af9ec059e85dd20e15c7132a63ba36bcd11db8"
+}
