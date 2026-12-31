@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "crimpbit_sha256": "afd0e128e703d7228bb8262fae43cfc9312c07d746a57aaab23f43fcd6bdaebf",
+    "gnu_gzip_version": "gzip 1.14",
+    "zstd_version": "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***"
+  },
+  "input_bytes": 1048589,
+  "input_sha256": "6188b42807edbb632e341fed04ee1835dfdd01ef10f7a0fb48e4f577d7d42931",
+  "profiles": {
+    "gzip": {
+      "crimpbit_encoded_bytes": 4422,
+      "reference_encoded_bytes": 4434,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "parallel-gzip": {
+      "crimpbit_encoded_bytes": 9492,
+      "reference_encoded_bytes": 4434,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    },
+    "zstandard": {
+      "crimpbit_encoded_bytes": 380,
+      "reference_encoded_bytes": 380,
+      "bidirectional_pipe_interoperability": true,
+      "exact_byte_limit_verified": 1048589,
+      "bytes_emitted_before_budget_failure": 1048588,
+      "bytes_emitted_before_truncation_error": 1048589,
+      "decoded_file_matching_after_success": true,
+      "destination_or_temporary_file_left_after_failure": false
+    }
+  }
+}

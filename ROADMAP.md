@@ -17,7 +17,7 @@ The [codec research](research/implementations.md) records the reasons for these 
 ## Common workflows
 
 1. **Multiple formats through one CLI.** Explicit format selection, stream detection, no-clobber file output, and decoded-byte limits work for gzip and Zstandard. The [first format milestone](research/format-foundation.md) records the compatibility tests and benchmark.
-2. **Files and pipelines.** Design stdin and stdout behavior, including how decompression errors are reported when output has already reached a pipe. Provide integrity verification that works without creating a destination file.
+2. **Files and pipelines.** Gzip and Zstandard support binary stdin/stdout and a `verify` command. Decoded-byte budgets work across those entry points. The [pipeline report](research/pipelines.md) records cross-tool checks and late-error behavior.
 3. **Files, directories, and archives.** Define how to pack, list, and extract multiple entries. Specify destination boundaries, path handling, metadata, and how to proceed when a destination already exists.
 4. **Practical choices and repeatable results.** Measure compression and decompression time, output size, and peak memory across representative workloads. Compare against native builds of established tools on each platform. Describe presets in terms of measured trade-offs.
 

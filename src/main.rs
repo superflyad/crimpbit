@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{BufReader, BufWriter, Cursor, Read, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
@@ -20,11 +20,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Compress a file to gzip or Zstandard.
+    /// Compress input to gzip or Zstandard.
     Compress {
-        /// File to compress.
+        /// File to compress, or - to read stdin.
         input: PathBuf,
-        /// Destination path. Defaults to the input path with the format extension appended.
+        /// Destination path or - for stdout. Defaults to stdout for stdin, or appends the format extension.
         #[arg(short, long)]
         output: Option<PathBuf>,
         /// Output format.
@@ -40,14 +40,22 @@ enum Command {
         #[arg(long, requires = "threads", value_parser = clap::value_parser!(u16).range(32..=4096))]
         block_size_kib: Option<u16>,
     },
-    /// Decompress a gzip or Zstandard file, detected by its header.
+    /// Decompress gzip or Zstandard, detected by its stream header.
     Decompress {
-        /// File to decompress.
+        /// File to decompress, or - to read stdin.
         input: PathBuf,
-        /// Destination path. Defaults to the input path with its matching extension removed.
+        /// Destination path or - for stdout. Defaults to stdout for stdin, or removes the matching extension.
         #[arg(short, long)]
         output: Option<PathBuf>,
         /// Fail if decoding would exceed this many bytes. Zero allows an empty output.
+        #[arg(long)]
+        max_output_bytes: Option<u64>,
+    },
+    /// Decode and check a gzip or Zstandard stream without writing a file.
+    Verify {
+        /// File to verify, or - to read stdin.
+        input: PathBuf,
+        /// Fail if decoding would exceed this many bytes.
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
@@ -69,6 +77,9 @@ fn main() -> Result<()> {
                 "--threads is available only with gzip"
             );
             let output = output.unwrap_or_else(|| {
+                if is_stdio(&input) {
+                    return input.clone();
+                }
                 let mut name = input.as_os_str().to_os_string();
                 name.push(".");
                 name.push(format.extension());
@@ -95,18 +106,10 @@ fn main() -> Result<()> {
             output,
             max_output_bytes,
         } => {
-            let mut source = open_input(&input)?;
-            let mut header = [0; 4];
-            source.read_exact(&mut header).with_context(|| {
-                format!(
-                    "could not read a gzip or Zstandard header from {}",
-                    input.display()
-                )
-            })?;
-            let format = Format::detect(header)
-                .with_context(|| format!("could not identify {}", input.display()))?;
+            let (format, source) = open_compressed(&input)?;
             let output = match output {
                 Some(path) => path,
+                None if is_stdio(&input) => input.clone(),
                 None if input
                     .extension()
                     .is_some_and(|ext| ext.eq_ignore_ascii_case(format.extension())) =>
@@ -120,24 +123,61 @@ fn main() -> Result<()> {
             };
 
             write_output(&input, &output, |output| {
-                let source = Cursor::new(header).chain(source);
                 format.decompress(source, output, max_output_bytes)
             })
+        }
+        Command::Verify {
+            input,
+            max_output_bytes,
+        } => {
+            let (format, source) = open_compressed(&input)?;
+            format
+                .decompress(source, io::sink(), max_output_bytes)
+                .with_context(|| format!("could not verify {}", input.display()))
         }
     }
 }
 
-fn open_input(input_path: &Path) -> Result<BufReader<File>> {
-    File::open(input_path)
-        .map(BufReader::new)
-        .with_context(|| format!("could not open input {}", input_path.display()))
+fn is_stdio(path: &Path) -> bool {
+    path.as_os_str() == "-"
+}
+
+fn open_input(input_path: &Path) -> Result<Box<dyn BufRead>> {
+    if is_stdio(input_path) {
+        return Ok(Box::new(io::stdin().lock()));
+    }
+    let file = File::open(input_path)
+        .with_context(|| format!("could not open input {}", input_path.display()))?;
+    Ok(Box::new(BufReader::new(file)))
+}
+
+fn open_compressed(input_path: &Path) -> Result<(Format, impl BufRead)> {
+    let mut source = open_input(input_path)?;
+    let mut header = [0; 4];
+    source.read_exact(&mut header).with_context(|| {
+        format!(
+            "could not read a gzip or Zstandard header from {}",
+            input_path.display()
+        )
+    })?;
+    let format = Format::detect(header)
+        .with_context(|| format!("could not identify {}", input_path.display()))?;
+    Ok((format, Cursor::new(header).chain(source)))
 }
 
 fn write_output(
     input_path: &Path,
     output_path: &Path,
-    transform: impl FnOnce(&mut BufWriter<&mut File>) -> Result<()>,
+    transform: impl FnOnce(&mut dyn Write) -> Result<()>,
 ) -> Result<()> {
+    if is_stdio(output_path) {
+        let mut output = BufWriter::new(io::stdout().lock());
+        transform(&mut output)
+            .with_context(|| format!("could not process {}", input_path.display()))?;
+        output.flush().context("could not write stdout")?;
+        return Ok(());
+    }
+
     let directory = output_path
         .parent()
         .filter(|path| !path.as_os_str().is_empty())

@@ -1,7 +1,7 @@
 use std::fs;
-use std::io::Read;
+use std::io::{self, Read, Write};
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 use flate2::bufread::GzDecoder;
 
@@ -24,6 +24,26 @@ fn run(directory: &Path, arguments: &[&str]) -> Output {
         .args(arguments)
         .output()
         .expect("could not run crimpbit")
+}
+
+fn run_with_stdin(directory: &Path, arguments: &[&str], input: &[u8]) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_crimpbit"))
+        .current_dir(directory)
+        .args(arguments)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("could not run crimpbit");
+    let mut stdin = child.stdin.take().unwrap();
+    std::thread::scope(|scope| {
+        let write = scope.spawn(move || stdin.write_all(input));
+        let output = child.wait_with_output().unwrap();
+        if let Err(error) = write.join().unwrap() {
+            assert_eq!(error.kind(), io::ErrorKind::BrokenPipe);
+        }
+        output
+    })
 }
 
 fn assert_success(output: Output) {
@@ -202,6 +222,99 @@ fn rejects_gzip_only_worker_settings_for_zstandard() {
     assert!(
         String::from_utf8_lossy(&output.stderr).contains("--threads is available only with gzip")
     );
+}
+
+#[test]
+fn compresses_and_decompresses_binary_pipes_without_status_text() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let original = (0..=255_u8).collect::<Vec<_>>().repeat(2048);
+    fs::write(directory.join("source"), &original).unwrap();
+    for format in ["gzip", "zstd"] {
+        let piped = run_with_stdin(directory, &["compress", "-", "--format", format], &original);
+        let named = run(
+            directory,
+            &["compress", "source", "--format", format, "-o", "-"],
+        );
+        assert!(piped.status.success(), "{:?}", piped.stderr);
+        assert!(named.status.success(), "{:?}", named.stderr);
+
+        for stream in [piped.stdout, named.stdout] {
+            let restored = run_with_stdin(directory, &["decompress", "-"], &stream);
+            assert!(restored.status.success(), "{:?}", restored.stderr);
+            assert_eq!(restored.stdout, original);
+        }
+    }
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
+}
+
+#[test]
+fn verifies_files_and_stdin_without_creating_output() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    for (encoded, length) in [(FIRST_MEMBER, "13"), (FIRST_FRAME, "17")] {
+        fs::write(directory.join("payload.stream"), encoded).unwrap();
+        for verified in [
+            run(
+                directory,
+                &["verify", "payload.stream", "--max-output-bytes", length],
+            ),
+            run_with_stdin(
+                directory,
+                &["verify", "-", "--max-output-bytes", length],
+                encoded,
+            ),
+        ] {
+            assert!(verified.status.success(), "{:?}", verified.stderr);
+            assert!(verified.stdout.is_empty());
+        }
+        let truncated = run_with_stdin(directory, &["verify", "-"], &encoded[..encoded.len() - 1]);
+        assert!(!truncated.status.success());
+        assert!(truncated.stdout.is_empty());
+        let over_limit = run_with_stdin(
+            directory,
+            &["verify", "-", "--max-output-bytes", "0"],
+            encoded,
+        );
+        assert!(!over_limit.status.success());
+        assert!(
+            String::from_utf8_lossy(&over_limit.stderr).contains("decompressed output exceeds")
+        );
+    }
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
+}
+
+#[test]
+fn pipe_failures_report_errors_and_respect_the_output_budget() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let original = b"validated prefix\n".repeat(32_768);
+    for format in ["gzip", "zstd"] {
+        let encoded = run_with_stdin(directory, &["compress", "-", "--format", format], &original);
+        assert!(encoded.status.success(), "{:?}", encoded.stderr);
+        let cap = 65_536;
+        let limited = run_with_stdin(
+            directory,
+            &["decompress", "-", "--max-output-bytes", &cap.to_string()],
+            &encoded.stdout,
+        );
+        assert!(!limited.status.success());
+        assert!(limited.stdout.len() <= cap);
+        assert!(original.starts_with(&limited.stdout));
+        assert!(String::from_utf8_lossy(&limited.stderr).contains("decompressed output exceeds"));
+
+        let mut corrupt = encoded.stdout;
+        let checksum_byte = if format == "gzip" { 8 } else { 1 };
+        let checksum_position = corrupt.len() - checksum_byte;
+        corrupt[checksum_position] ^= 1;
+        let partial = run_with_stdin(directory, &["decompress", "-"], &corrupt);
+        assert!(!partial.status.success());
+        assert!(!partial.stdout.is_empty());
+        assert!(original.starts_with(&partial.stdout));
+        let failed_file = run_with_stdin(directory, &["decompress", "-", "-o", "failed"], &corrupt);
+        assert!(!failed_file.status.success());
+        assert_eq!(fs::read_dir(directory).unwrap().count(), 0);
+    }
 }
 
 #[test]

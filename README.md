@@ -29,6 +29,18 @@ Compression appends `.gz` or `.zst`. Decompression removes the matching extensio
 
 Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It creates the final destination only after decoding succeeds, including any checksums in the stream. Use `--max-output-bytes` to enforce a decoded-byte budget for either format. Zstandard decoding supports frame windows up to 128 MiB.
 
+### Verify files and use shell pipelines
+
+```sh
+crimpbit verify example.txt.zst
+crimpbit compress example.txt --format zstd -o - | crimpbit verify -
+crimpbit decompress - -o restored.txt --max-output-bytes 10485760 < example.txt.zst
+```
+
+Use `-` as the input to read stdin. Compress and decompress default to stdout for stdin, and `-o -` selects stdout for a named input. `verify` decodes through the end and checks any embedded checksums. It is silent on success and accepts the same decoded-byte limit as decompression.
+
+A decoder can discover a late error after writing a prefix to stdout. Check Crimpbit's exit status when consuming a pipe. For output that appears at its destination after successful decoding, give Crimpbit a named output path.
+
 ### Experimental parallel gzip
 
 ```sh
@@ -51,7 +63,7 @@ cargo test --locked
 
 ## Research
 
-The [research notes](research/README.md) cover compression fundamentals and open-source implementations. See the [gzip and Zstandard milestone](research/format-foundation.md) for the format comparison and bounded-output workflow, or the [pigz comparison](research/parallel-gzip-pigz.md) for parallel gzip throughput and memory results.
+The [research notes](research/README.md) cover compression fundamentals and open-source implementations. See the [gzip and Zstandard milestone](research/format-foundation.md) for the format comparison, the [pipeline report](research/pipelines.md) for verification and pipe behavior, or the [pigz comparison](research/parallel-gzip-pigz.md) for parallel gzip throughput and memory results.
 
 ## License
 
