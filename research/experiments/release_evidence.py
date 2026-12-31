@@ -84,6 +84,7 @@ def main():
     metadata = {
         "commit": revision,
         "platform": platform.platform(),
+        "system": platform.system(),
         "machine": platform.machine(),
         "cpu_count": os.cpu_count(),
         "python": platform.python_version(),

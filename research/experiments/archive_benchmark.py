@@ -109,6 +109,7 @@ def workload(args, source, scratch):
     cases = [(codec, tool) for codec in args.formats for tool in ("crimpbit", "bsdtar")]
     rng = random.Random(20261231)
     samples = {case: {"pack": [], "extract": [], "archive_bytes": []} for case in cases}
+    cross_extracted = set()
     archive = scratch / "test.archive"
     output = scratch / "extracted"
     timer = scratch / "time.txt"
@@ -130,6 +131,7 @@ def workload(args, source, scratch):
                 if inventory(output) != expected:
                     raise RuntimeError(f"{other} restored a different directory from {tool} {codec}")
                 shutil.rmtree(output)
+                cross_extracted.add((codec, tool))
             archive.unlink()
             if iteration:
                 case = samples[codec, tool]
@@ -144,6 +146,7 @@ def workload(args, source, scratch):
             "pack": summary(case["pack"]),
             "extract": summary(case["extract"]),
             "median_archive_bytes": median(case["archive_bytes"]),
+            "cross_extraction_verified": (codec, tool) in cross_extracted,
             "samples": case,
         }
     encoded_inventory = json.dumps(expected, sort_keys=True, separators=(",", ":")).encode()
