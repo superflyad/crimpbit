@@ -52,12 +52,15 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--formats", choices=FORMAT_OPTIONS, nargs="+", default=["tar", "zstd", "zip"])
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--empty-directories", type=int, default=0, help="also test a raw tar of N empty directories")
     args = parser.parse_args()
     binaries = {binary.stem: binary.resolve(strict=True) for binary in args.binary}
     if len(binaries) != len(args.binary) or len(binaries) < 2:
         parser.error("supply at least two binaries with distinct names")
     if args.repeats < 1:
         parser.error("--repeats must be positive")
+    if args.empty_directories < 0:
+        parser.error("--empty-directories must be nonnegative")
     baseline = next(iter(binaries.values()))
     result = {
         "platform": platform.platform(),
@@ -65,15 +68,23 @@ def main():
         "cpu_count": os.cpu_count(),
         "python": platform.python_version(),
         "repeats": args.repeats,
+        "synthetic_empty_directories": args.empty_directories,
         "binaries_sha256": {case: file_digest(binary) for case, binary in binaries.items()},
         "workloads": {},
     }
     with TemporaryDirectory(prefix="crimpbit-extract-bench-") as temporary:
         scratch = Path(temporary)
-        for source in prepare(scratch, args.silesia, args.loghub):
+        workloads = [(source, args.formats) for source in prepare(scratch, args.silesia, args.loghub)]
+        if args.empty_directories:
+            flat = scratch / "empty-directories"
+            flat.mkdir()
+            for index in range(args.empty_directories):
+                (flat / f"dir-{index:06d}").mkdir()
+            workloads.append((flat, ("tar",)))
+        for source, selected_formats in workloads:
             expected = inventory(source)
             formats = {}
-            for fmt in args.formats:
+            for fmt in selected_formats:
                 archive = scratch / f"{source.name}.{fmt}"
                 subprocess.run(
                     [baseline, "pack", source, "-o", archive, "--format", fmt],

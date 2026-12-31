@@ -150,6 +150,24 @@ The Windows comparison was repeated with `09af9ec` using three retained trials p
 
 The current build extracted the Windows small-log tree 18–23% faster than libarchive in these three formats. The two mixed-content tar variants ran within 2 ms of libarchive, and libarchive remained faster on mixed-content ZIP.
 
+## Cost of detecting directory aliases
+
+The directory spelling regression exposed a silent merge on Windows. The benchmark compares baseline `8ba1140`, an initial filesystem identity variant `cf7b9e9`, and the exclusive-directory index in `9afd00b`. Each build extracts the same archive bytes. The normal directory workloads are joined by a synthetic raw tar containing 10,000 empty directories, which isolates the overhead of recording directory spellings. All files and directories are checked after each extraction. [Directory validation](archive-design.md#directory-names-on-the-destination-filesystem)
+
+The tests used three retained rounds per case after a warmup. Peak memory is working set on Windows and maximum RSS in Ubuntu under WSL2.
+
+| Platform and build | 10,000-directory tar extraction | Peak memory |
+| --- | ---: | ---: |
+| Windows, baseline | 2.83 s | 5.78 MiB |
+| Windows, identity lookup | 3.58 s | 6.81 MiB |
+| Windows, directory index | 2.63 s | 7.27 MiB |
+| Ubuntu under WSL2, baseline | 0.90 s | 3.25 MiB |
+| Ubuntu under WSL2, directory index | 0.92 s | 3.25 MiB |
+
+The directory index dropped the Windows directory-heavy median from 3.58 seconds with identity lookups to 2.63 seconds. It used about 1.5 MiB more peak working set than the baseline without the collision check. The Ubuntu directory-heavy result changed from 0.90 to 0.92 seconds. The ordinary file workloads varied in both directions, with the largest positive Windows time change at about 16% on mixed-content tar+Zstandard. [Windows samples](experiments/archive-directory-alias-windows.json), [Linux under WSL2 samples](experiments/archive-directory-alias-linux-wsl.json)
+
+Add `--empty-directories 10000 --repeats 3` to the [extraction benchmark](experiments/archive_extract_benchmark.py) to repeat the directory-heavy case.
+
 ## Practical choices
 
 - **Fast packing with limited process memory.** Tar+LZ4 was the quickest compressed Crimpbit format for the mixed-content tree in the Linux run. Tar+Zstd reduced that archive by roughly one-third at about 2.3 times the pack time. The Windows and WSL2 comparisons both showed lower Crimpbit peak process memory for each measured pair. Mixed-content tar+LZ4 peak pack memory was roughly one-quarter to one-third of the reference on both platforms.

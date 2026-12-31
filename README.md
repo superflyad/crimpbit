@@ -53,7 +53,7 @@ crimpbit pack project -o - --format gzip | crimpbit list -
 
 `pack` archives the contents of a directory. Choose raw tar with `.tar`, or use `.tar.gz`, `.tar.zst`, `.tar.lz4`, or `.tar.xz` for compression. Choose `.zip` for standard Deflate ZIP, or add `--level 0` to store its entries without compression. Output defaults to gzip when the filename does not select a format. `list` and `extract` detect the archive from its bytes. They accept tar from stdin and read ZIP from a named file to access the central directory. The decoded-byte limit counts the whole decoded tar stream or the sum of file payload bytes in ZIP.
 
-The archive workflow accepts regular files and directories with portable UTF-8 names. Extraction restores file data and directory structure using default filesystem permissions. It stages the result beside the requested destination, validates the whole stream, and publishes the directory only when that destination is free. Use the exit status to check a streamed listing, which can report entries before a late error.
+The archive workflow accepts regular files and directories with portable UTF-8 names. Extraction restores file data and directory structure using default filesystem permissions. If distinct archive directory names identify the same directory on the destination filesystem, extraction reports a collision. It stages the result beside the requested destination, validates the whole stream, and publishes the directory only when that destination is free. Use the exit status to check a streamed listing, which can report entries before a late error.
 
 ### Experimental parallel gzip
 

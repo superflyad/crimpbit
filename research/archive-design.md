@@ -15,13 +15,19 @@ Format detection belongs to the compressed stream. The archive layer owns entry 
 ## File handling
 
 - Pack archives with names relative to the source root. Exclude the output and any temporary output from the walk. Decide how each input type is represented. Start with regular files and directories.
-- Validate entry paths before writing. Interpret archive paths component by component and reject entries that can escape the staging directory or resolve to filesystem devices. Keep links and special files out of the first extraction contract. Detect file and directory conflicts through exclusive creation inside the stage.
+- Validate entry paths before writing. Interpret archive paths component by component and reject entries that can escape the staging directory or resolve to filesystem devices. Keep links and special files out of the first extraction contract. Create regular files exclusively. Create staging directories exclusively on first use and reuse only previously recorded archive paths.
 - Put a private staging directory beside the final destination so publication need not cross filesystems. Use a rename that fails atomically when the destination already exists. The current stable Rust toolchain has no stable directory no-replace API. The `renamore` wrapper exposes the required operation on Linux, macOS, and Windows. Test directory moves and collisions before adopting it. [Rust API status](https://doc.rust-lang.org/std/fs/fn.rename_noreplace.html), [renamore platform behavior](https://docs.rs/renamore/0.3.2/renamore/fn.rename_exclusive.html)
 - Count decoded archive bytes against the selected budget, including headers and padding. Finish reading the compression stream after parsing the tar end marker so checksum or frame errors can prevent publication. Staged extraction needs space for the complete restored tree next to the destination. Its final exclusive rename publishes that tree without copying its file data again.
 
 Extraction buffers writes for regular files of at least 64 KiB and flushes each buffer before publication. Smaller files use direct writes. It reuses the last staging directory path while processing adjacent entries.
 
 The archive integration tests passed on Windows and on ext4 in Ubuntu under WSL2. An attempted publish to an existing directory preserved it. Concurrent attempts to publish to the same destination left a complete tree from one caller.
+
+## Directory names on the destination filesystem
+
+The archive may contain different names that a filesystem treats as equivalent. On Windows NTFS, a tar and a ZIP with separate `Photos` and `photos` subtrees previously extracted into a single directory. Crimpbit now records the archive spelling of each directory it creates. An unrecorded component must create a new directory. If the filesystem instead resolves it to an existing entry, extraction fails before publication. Filesystems that distinguish the names keep the subtrees separate. [Windows case behavior](https://learn.microsoft.com/en-us/windows/wsl/case-sensitivity), [APFS filename behavior](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/FAQ/FAQ.html)
+
+The directory check covers implicit directories created for file paths as well as explicitly listed directories. The index stores each requested component under its parent and reuses the last verified path for adjacent entries. File data continue to stream. The regression test probes how the staging filesystem handles case variants and Unicode normalization variants, then verifies tar and ZIP behavior and cleanup. It passed on Windows NTFS and on ext4 in Ubuntu under WSL2. A separate Windows probe also verified rejection and cleanup when one archive spelling used another directory's NTFS short name.
 
 ## Evidence and remaining checks
 
