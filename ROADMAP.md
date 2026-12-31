@@ -11,7 +11,7 @@ Crimpbit aims to be one general-purpose compression tool for Windows, macOS, and
 | LZ4 (`.lz4`) | Available | An explicit fast-decoding and interoperability option. |
 | XZ (`.xz`) | Available | An explicit size-oriented option for long-lived files. |
 | Tar archives | Available | Pack, list, and extract raw tar or tar compressed with any of the four codecs. |
-| ZIP archives | In progress | Group files and directories with a ZIP central directory and independent entry checksums. |
+| ZIP archives | Available | Pack, list, and extract standard Stored and Deflate ZIP with per-entry CRC checks. |
 
 The [codec research](research/implementations.md) records the reasons for these choices and the workloads that could change their order.
 
@@ -19,7 +19,7 @@ The [codec research](research/implementations.md) records the reasons for these 
 
 1. **Multiple formats through one CLI.** Explicit format selection, stream detection, no-clobber file output, and decoded-byte limits work for all four codecs. The [first format milestone](research/format-foundation.md) records the compatibility tests and benchmark.
 2. **Files and pipelines.** All four formats support binary stdin/stdout and a `verify` command. Decoded-byte budgets work across those entry points. The [pipeline report](research/pipelines.md) records cross-tool checks and late-error behavior.
-3. **Files, directories, and archives.** Pack, list, and extract work for raw and compressed tar. The [archive design and validation record](research/archive-design.md) tracks ZIP, wider interoperability, and measurement.
+3. **Files, directories, and archives.** Pack, list, and extract work for raw and compressed tar and ZIP. The [archive validation record](research/archive-design.md) tracks compatibility and workflow boundaries.
 4. **Practical choices and repeatable results.** Measure compression and decompression time, output size, and peak memory across representative workloads. Compare against native builds of established tools on each platform. Describe presets in terms of measured trade-offs.
 
 ## Codec decisions

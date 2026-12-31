@@ -61,7 +61,7 @@ enum Command {
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
-    /// Pack the contents of a directory into a tar archive.
+    /// Pack the contents of a directory into a tar or ZIP archive.
     Pack {
         /// Source directory.
         input: PathBuf,
@@ -75,22 +75,22 @@ enum Command {
         #[arg(short, long)]
         level: Option<u32>,
     },
-    /// List the regular files and directories in a tar archive.
+    /// Validate and list the regular files and directories in a tar or ZIP archive.
     List {
-        /// Archive to read, or - to read stdin.
+        /// Archive to read, or - to read tar from stdin.
         input: PathBuf,
-        /// Maximum decoded archive bytes, including tar headers and padding.
+        /// Maximum ZIP payload bytes or decoded tar bytes, including tar headers and padding.
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
-    /// Extract a tar archive into a new directory.
+    /// Extract a tar or ZIP archive into a new directory.
     Extract {
-        /// Archive to read, or - to read stdin.
+        /// Archive to read, or - to read tar from stdin.
         input: PathBuf,
         /// New directory to create.
         #[arg(short, long)]
         output: PathBuf,
-        /// Maximum decoded archive bytes, including tar headers and padding.
+        /// Maximum ZIP payload bytes or decoded tar bytes, including tar headers and padding.
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
@@ -185,7 +185,7 @@ fn main() -> Result<()> {
             max_output_bytes,
         } => {
             let mut output = BufWriter::new(io::stdout().lock());
-            archive::list(open_input(&input)?, &mut output, max_output_bytes)
+            archive::list(&input, &mut output, max_output_bytes)
                 .with_context(|| format!("could not list {}", input.display()))?;
             output.flush().context("could not write stdout")
         }
@@ -198,7 +198,7 @@ fn main() -> Result<()> {
                 !is_stdio(&output),
                 "extract requires a named destination directory"
             );
-            archive::extract(open_input(&input)?, &output, max_output_bytes)
+            archive::extract(&input, &output, max_output_bytes)
                 .with_context(|| format!("could not extract {}", input.display()))?;
             println!("{}", output.display());
             Ok(())

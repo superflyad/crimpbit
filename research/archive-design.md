@@ -1,6 +1,6 @@
 # Directory archive design
 
-The archive milestone adds a way to group, inspect, and restore directory trees. The tar implementation uses the existing streaming encoders. ZIP follows as a format with its own directory index and entry compression.
+The archive milestone adds a way to group, inspect, and restore directory trees. The tar implementation uses the existing streaming encoders. ZIP provides a central directory and independent entry compression.
 
 ## Tar workflow
 
@@ -44,3 +44,12 @@ python research/experiments/archive_checks.py --crimpbit path/to/crimpbit --lz4 
 Five cases decoded and extracted Crimpbit archives with the reference tools. Fifteen cases started with Python USTAR, GNU, or PAX archives, used each of the four reference codecs plus raw tar, and checked Crimpbit's listing and extracted tree. The fixture includes long UTF-8 paths, one binary file, an empty file, and an empty directory. The outer codec and the parsed tar structure have separate validity checks.
 
 The implementation accepts file data and directory structure. It excludes links, devices, sparse layouts, and numeric ownership or permission restoration. Recognized tar extension bodies are capped at 64 KiB, and Crimpbit checks both tar end blocks and the outer codec trailer before publication. Raw tar has a header checksum and does not include a payload checksum. Compression or extraction assumes the source tree is stable during packing and requires local filesystem support for exclusive rename during publication.
+
+
+## ZIP decisions and validation
+
+ZIP is the portable exchange option. Crimpbit writes standard Deflate by default and offers Stored with `--level 0`. It reads those two methods, including the standard data-descriptor layout used by non-seeking writers. Packing can stream to stdout. Listing and extraction use a named file so the decoder can validate the central directory and compare it with local headers before decoding. This choice enables duplicate and overlapping-entry checks. The library holds an index in memory, so ZIP metadata memory grows with entry count and names. File contents are streamed. The ZIP decoded-byte cap counts total file payload bytes. Tar counts the entire decoded container. [PKWARE ZIP format specification](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT), [zip library reader](https://docs.rs/zip/9.10.1/zip/read/struct.ZipArchive.html)
+
+Crimpbit validates path components and file types before staging writes, verifies each file CRC, and checks that decoded sizes agree with the ZIP index. It rejects encrypted archives and unsupported entry methods. A directory-heavy archive can use filesystem space even when its decoded file payload sum is zero. Named ZIP and tar outputs use the same no-clobber publication policy.
+
+The external harness adds five ZIP cases on Windows with Python 3.14.4. Python read and CRC-tested Crimpbit's Stored and Deflate ZIPs produced on stdout. Crimpbit listed and extracted both methods produced by Python and extracted a file with a forced ZIP64 local header. CLI tests also cover an empty archive, two files sharing a ZIP byte budget, rejection of a symlink entry, a damaged Stored payload, and preservation of an existing extraction destination.

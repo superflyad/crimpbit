@@ -1,5 +1,5 @@
 use std::fs::{self, File, OpenOptions, ReadDir};
-use std::io::{self, BufRead, Cursor, Read, Write};
+use std::io::{self, BufRead, BufReader, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
@@ -7,7 +7,9 @@ use clap::ValueEnum;
 use tar::{Archive, Builder, Entry, EntryType, Header};
 
 use crate::codec::{self, Format};
-use crate::output_parent;
+use crate::{is_stdio, output_parent};
+
+mod zip_archive;
 
 const TAR_BLOCK: usize = 512;
 const MAX_TAR_METADATA: u64 = 64 * 1024;
@@ -15,6 +17,7 @@ const MAX_TAR_METADATA: u64 = 64 * 1024;
 #[derive(Clone, Copy, ValueEnum)]
 pub enum PackFormat {
     Tar,
+    Zip,
     Gzip,
     Zstd,
     Lz4,
@@ -26,6 +29,7 @@ impl PackFormat {
         let ext = path.extension().and_then(|ext| ext.to_str());
         match ext.map(str::to_ascii_lowercase).as_deref() {
             Some("tar") => Self::Tar,
+            Some("zip") => Self::Zip,
             Some("zst" | "tzst") => Self::Zstd,
             Some("lz4") => Self::Lz4,
             Some("xz" | "txz") => Self::Xz,
@@ -35,7 +39,7 @@ impl PackFormat {
 
     fn codec(self) -> Option<Format> {
         match self {
-            Self::Tar => None,
+            Self::Tar | Self::Zip => None,
             Self::Gzip => Some(Format::Gzip),
             Self::Zstd => Some(Format::Zstd),
             Self::Lz4 => Some(Format::Lz4),
@@ -59,7 +63,9 @@ pub fn pack(
     let root = source.canonicalize()?;
     let excluded = temporary_path.map(Path::canonicalize).transpose()?;
     let entries = SourceEntries::new(&root, excluded.as_deref())?;
-    if let Some(codec) = format.codec() {
+    if matches!(format, PackFormat::Zip) {
+        zip_archive::write_zip(entries, output, level)
+    } else if let Some(codec) = format.codec() {
         let level = codec.compression_level(level)?;
         codec.encode(output, level, |writer| write_tar(entries, writer))
     } else {
@@ -175,8 +181,8 @@ fn write_tar(mut entries: SourceEntries<'_>, output: &mut dyn Write) -> Result<(
     tar.finish().context("could not finish tar archive")
 }
 
-pub fn list(input: impl BufRead, output: &mut dyn Write, limit: Option<u64>) -> Result<()> {
-    read_tar(input, limit, |name, directory, size, data| {
+pub fn list(input: &Path, output: &mut dyn Write, limit: Option<u64>) -> Result<()> {
+    read_archive(input, limit, |name, directory, size, data| {
         if directory {
             writeln!(output, "dir\t{size}\t{name}")?;
         } else {
@@ -187,9 +193,9 @@ pub fn list(input: impl BufRead, output: &mut dyn Write, limit: Option<u64>) -> 
     })
 }
 
-pub fn extract(input: impl BufRead, destination: &Path, limit: Option<u64>) -> Result<()> {
+pub fn extract(input: &Path, destination: &Path, limit: Option<u64>) -> Result<()> {
     stage_tree(destination, |root| {
-        read_tar(input, limit, |name, directory, size, data| {
+        read_archive(input, limit, |name, directory, size, data| {
             write_entry(root, name, directory, size, data)
         })
     })
@@ -253,15 +259,43 @@ fn consume_entry(data: &mut dyn Read, size: u64, output: &mut dyn Write) -> Resu
     Ok(())
 }
 
-fn read_tar(
-    mut input: impl BufRead,
+fn read_archive(
+    path: &Path,
     limit: Option<u64>,
-    mut entry: impl FnMut(&str, bool, u64, &mut dyn Read) -> Result<()>,
+    entry: impl FnMut(&str, bool, u64, &mut dyn Read) -> Result<()>,
 ) -> Result<()> {
     let mut prefix = [0; 4];
+    if is_stdio(path) {
+        let mut input = io::stdin().lock();
+        input
+            .read_exact(&mut prefix)
+            .context("could not read archive header")?;
+        ensure!(
+            !zip_archive::has_zip_header(prefix),
+            "ZIP requires a named archive file for access to its central directory"
+        );
+        return read_tar(prefix, input, limit, entry);
+    }
+    let file =
+        File::open(path).with_context(|| format!("could not open archive {}", path.display()))?;
+    let mut input = BufReader::new(file);
     input
         .read_exact(&mut prefix)
         .context("could not read archive header")?;
+    if zip_archive::has_zip_header(prefix) {
+        input.rewind()?;
+        zip_archive::read_zip(input, limit, entry)
+    } else {
+        read_tar(prefix, input, limit, entry)
+    }
+}
+
+fn read_tar(
+    prefix: [u8; 4],
+    input: impl BufRead,
+    limit: Option<u64>,
+    mut entry: impl FnMut(&str, bool, u64, &mut dyn Read) -> Result<()>,
+) -> Result<()> {
     let input = Cursor::new(prefix).chain(input);
     let decoded: Box<dyn Read + '_> = if codec::has_stream_header(prefix) {
         codec::open_decoder(input, Format::Zstd)?.1

@@ -4,7 +4,7 @@
 
 Crimpbit is an open-source project building one compression CLI for Windows, macOS, and Linux. The goal is to support multiple standard formats through consistent commands for everyday files, automation, and larger workloads.
 
-The current build supports streaming gzip, Zstandard, LZ4, and XZ, with experimental bounded-memory parallel compression for gzip. It also packs, lists, and extracts tar directory archives. The [roadmap](ROADMAP.md) tracks format and archive work.
+The current build supports streaming gzip, Zstandard, LZ4, and XZ, with experimental bounded-memory parallel compression for gzip. It also packs, lists, and extracts tar and ZIP directory archives. The [roadmap](ROADMAP.md) tracks format and archive work.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
@@ -45,12 +45,13 @@ A decoder can discover a late error after writing a prefix to stdout. Check Crim
 
 ```sh
 crimpbit pack project -o project.tar.zst
+crimpbit pack project -o project.zip
 crimpbit list project.tar.zst
 crimpbit extract project.tar.zst -o restored --max-output-bytes 104857600
 crimpbit pack project -o - --format gzip | crimpbit list -
 ```
 
-`pack` archives the contents of a directory. Choose raw tar with `.tar`, or use `.tar.gz`, `.tar.zst`, `.tar.lz4`, or `.tar.xz` for compression. Output defaults to gzip when the filename does not select a format. `list` and `extract` recognize compressed tar from its bytes. Their decoded-byte limit includes tar headers and padding.
+`pack` archives the contents of a directory. Choose raw tar with `.tar`, or use `.tar.gz`, `.tar.zst`, `.tar.lz4`, or `.tar.xz` for compression. Choose `.zip` for standard Deflate ZIP, or add `--level 0` to store its entries without compression. Output defaults to gzip when the filename does not select a format. `list` and `extract` detect the archive from its bytes. They accept tar from stdin and read ZIP from a named file to access the central directory. The decoded-byte limit counts the whole decoded tar stream or the sum of file payload bytes in ZIP.
 
 The archive workflow accepts regular files and directories with portable UTF-8 names. Extraction restores file data and directory structure using default filesystem permissions. It stages the result beside the requested destination, validates the whole stream, and publishes the directory only when that destination is free. Use the exit status to check a streamed listing, which can report entries before a late error.
 

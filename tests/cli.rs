@@ -677,3 +677,165 @@ fn tar_rejects_unsafe_paths_and_conflicting_entries_without_leaving_a_tree() {
     );
     assert_eq!(fs::read_dir(directory).unwrap().count(), 0);
 }
+
+#[test]
+fn zip_workflow_checks_payload_budget_and_crc_before_publishing() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let source = directory.join("source");
+    fs::create_dir_all(source.join("empty")).unwrap();
+    fs::write(source.join("café.txt"), b"ZIP payload to validate").unwrap();
+    fs::write(source.join("another"), b"123").unwrap();
+    fs::write(source.join("blank"), []).unwrap();
+
+    let archive = "source/archive.zip";
+    assert_success(run(
+        directory,
+        &["pack", "source", "-o", archive, "--level", "0"],
+    ));
+    let listing = run(directory, &["list", archive]);
+    assert!(listing.status.success(), "{:?}", listing.stderr);
+    let listing = String::from_utf8(listing.stdout).unwrap();
+    assert!(listing.lines().any(|line| line == "file\t23\tcafé.txt"));
+    assert_eq!(listing.lines().count(), 4, "{listing}");
+    assert_success(run(
+        directory,
+        &[
+            "extract",
+            archive,
+            "-o",
+            "restored",
+            "--max-output-bytes",
+            "26",
+        ],
+    ));
+    assert!(directory.join("restored/empty").is_dir());
+    assert_eq!(
+        fs::read(directory.join("restored/café.txt")).unwrap(),
+        b"ZIP payload to validate"
+    );
+
+    for (output, budget) in [("restored", "26"), ("too-small", "25")] {
+        assert!(
+            !run(
+                directory,
+                &[
+                    "extract",
+                    archive,
+                    "-o",
+                    output,
+                    "--max-output-bytes",
+                    budget
+                ]
+            )
+            .status
+            .success()
+        );
+    }
+    assert!(!directory.join("too-small").exists());
+    assert_eq!(
+        fs::read(directory.join("restored/another")).unwrap(),
+        b"123"
+    );
+
+    let mut data = fs::read(directory.join(archive)).unwrap();
+    let piped = run_with_stdin(directory, &["list", "-"], &data);
+    assert!(!piped.status.success());
+    assert!(String::from_utf8_lossy(&piped.stderr).contains("ZIP requires a named archive file"));
+    let payload = b"ZIP payload to validate";
+    let offset = data
+        .windows(payload.len())
+        .position(|bytes| bytes == payload)
+        .unwrap();
+    data[offset] ^= 1;
+    fs::write(directory.join("corrupt.zip"), data).unwrap();
+    assert!(!run(directory, &["list", "corrupt.zip"]).status.success());
+    assert!(
+        !run(directory, &["extract", "corrupt.zip", "-o", "corrupt"])
+            .status
+            .success()
+    );
+    assert!(!directory.join("corrupt").exists());
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 3);
+}
+
+#[test]
+fn zip_rejects_unsupported_entries_and_accepts_an_empty_archive() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    fs::create_dir(directory.join("empty-source")).unwrap();
+    assert_success(run(directory, &["pack", "empty-source", "-o", "empty.zip"]));
+    assert!(run(directory, &["list", "empty.zip"]).stdout.is_empty());
+    assert_success(run(
+        directory,
+        &[
+            "extract",
+            "empty.zip",
+            "-o",
+            "restored",
+            "--max-output-bytes",
+            "0",
+        ],
+    ));
+    assert_eq!(fs::read_dir(directory.join("restored")).unwrap().count(), 0);
+
+    let file = fs::File::create(directory.join("link.zip")).unwrap();
+    let mut archive = zip::ZipWriter::new(file);
+    archive
+        .add_symlink(
+            "some-link",
+            "../other",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+    archive.finish().unwrap();
+    assert!(
+        !run(directory, &["extract", "link.zip", "-o", "unsupported"])
+            .status
+            .success()
+    );
+    assert!(!directory.join("unsupported").exists());
+}
+
+#[test]
+fn competing_archive_extractions_publish_exactly_one_complete_tree() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    for source in ["first", "second"] {
+        let path = directory.join(source);
+        fs::create_dir(&path).unwrap();
+        fs::write(path.join(format!("{source}.txt")), source).unwrap();
+        fs::write(path.join("shared.txt"), source.repeat(8192)).unwrap();
+        assert_success(run(
+            directory,
+            &["pack", source, "-o", &format!("{source}.tar.gz")],
+        ));
+    }
+
+    let (first_won, second_won) = std::thread::scope(|scope| {
+        let first = scope.spawn(|| run(directory, &["extract", "first.tar.gz", "-o", "restored"]));
+        let second =
+            scope.spawn(|| run(directory, &["extract", "second.tar.gz", "-o", "restored"]));
+        (
+            first.join().unwrap().status.success(),
+            second.join().unwrap().status.success(),
+        )
+    });
+    assert_ne!(first_won, second_won);
+    let (winner, loser) = if first_won {
+        ("first", "second")
+    } else {
+        ("second", "first")
+    };
+    let restored = directory.join("restored");
+    assert_eq!(
+        fs::read(restored.join(format!("{winner}.txt"))).unwrap(),
+        winner.as_bytes()
+    );
+    assert_eq!(
+        fs::read(restored.join("shared.txt")).unwrap(),
+        winner.repeat(8192).as_bytes()
+    );
+    assert!(!restored.join(format!("{loser}.txt")).exists());
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 5);
+}
