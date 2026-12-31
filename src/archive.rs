@@ -1,9 +1,12 @@
+use std::collections::{HashMap, hash_map};
+use std::ffi::OsStr;
 use std::fs::{self, File, OpenOptions, ReadDir};
 use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::ValueEnum;
+use file_id::FileId;
 use tar::{Archive, Builder, Entry, EntryType, Header};
 
 use crate::codec::{self, Format};
@@ -196,9 +199,13 @@ pub fn list(input: &Path, output: &mut dyn Write, limit: Option<u64>) -> Result<
 
 pub fn extract(input: &Path, destination: &Path, limit: Option<u64>) -> Result<()> {
     stage_tree(destination, |root| {
-        let mut last_directory = PathBuf::new();
+        let mut directories = ExtractionDirectories {
+            root,
+            last: PathBuf::new(),
+            names: HashMap::new(),
+        };
         read_archive(input, limit, |name, directory, size, data| {
-            write_entry(root, name, directory, size, data, &mut last_directory)
+            write_entry(&mut directories, name, directory, size, data)
         })
     })
 }
@@ -231,29 +238,82 @@ fn stage_tree(destination: &Path, extract: impl FnOnce(&Path) -> Result<()>) -> 
     Ok(())
 }
 
+struct ExtractionDirectories<'a> {
+    root: &'a Path,
+    last: PathBuf,
+    names: HashMap<FileId, Box<OsStr>>,
+}
+
+impl ExtractionDirectories<'_> {
+    fn ensure(&mut self, directory: &Path) -> Result<()> {
+        if directory == self.last {
+            return Ok(());
+        }
+
+        let mut path = self.root.to_path_buf();
+        let mut last_components = self.last.components();
+        let mut known_prefix = true;
+        for component in directory.components() {
+            let name = component.as_os_str();
+            path.push(name);
+            if known_prefix && last_components.next() == Some(component) {
+                continue;
+            }
+            known_prefix = false;
+
+            match fs::create_dir(&path) {
+                Ok(()) => {}
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                    let metadata = path.symlink_metadata()?;
+                    ensure!(
+                        metadata.is_dir() && !is_link(&metadata),
+                        "archive directory conflicts with an existing entry"
+                    );
+                }
+                Err(error) => return Err(error.into()),
+            }
+
+            // The filesystem supplies the identity, including any case or normalization aliases.
+            // The parent has already been checked, so only this component's spelling is needed.
+            let id = file_id::get_file_id(&path).with_context(|| {
+                format!("could not identify staging directory {}", path.display())
+            })?;
+            match self.names.entry(id) {
+                hash_map::Entry::Vacant(entry) => {
+                    entry.insert(name.into());
+                }
+                hash_map::Entry::Occupied(entry) => ensure!(
+                    entry.get().as_ref() == name,
+                    "archive directory names {:?} and {name:?} identify the same directory",
+                    entry.get()
+                ),
+            }
+        }
+
+        directory.clone_into(&mut self.last);
+        Ok(())
+    }
+}
+
 fn write_entry(
-    root: &Path,
+    directories: &mut ExtractionDirectories<'_>,
     name: &str,
     directory: bool,
     size: u64,
     data: &mut dyn Read,
-    last_directory: &mut PathBuf,
 ) -> Result<()> {
-    let path = root.join(name);
+    let path = Path::new(name);
     let parent = if directory {
-        path.as_path()
+        path
     } else {
         path.parent().context("entry is missing its parent")?
     };
-    if parent != last_directory {
-        fs::create_dir_all(parent)?;
-        parent.clone_into(last_directory);
-    }
+    directories.ensure(parent)?;
     if !directory {
         let mut file = OpenOptions::new()
             .write(true)
             .create_new(true)
-            .open(&path)?;
+            .open(directories.root.join(path))?;
         if size >= EXTRACT_BUFFER_SIZE as u64 {
             let mut writer = BufWriter::with_capacity(EXTRACT_BUFFER_SIZE, file);
             consume_entry(data, size, &mut writer)?;

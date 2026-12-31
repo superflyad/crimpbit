@@ -876,3 +876,63 @@ fn archive_extraction_revisits_directories_and_flushes_file_writes() {
         fs::remove_dir_all(restored).unwrap();
     }
 }
+
+#[test]
+fn archive_extraction_preserves_distinct_directories_or_rejects_filesystem_aliases() {
+    let temp = tempfile::tempdir().unwrap();
+    for (index, (first, second)) in [("Photos", "photos"), ("Café", "Cafe\u{301}")]
+        .into_iter()
+        .enumerate()
+    {
+        let work = temp.path().join(index.to_string());
+        let probe = work.join("probe");
+        fs::create_dir_all(probe.join(first)).unwrap();
+        let aliases = probe.join(second).is_dir();
+
+        let entries = [
+            (format!("{first}/summer/one.txt"), b"summer".as_slice()),
+            ("other/entry.txt".to_owned(), b"other".as_slice()),
+            (format!("{second}/winter/two.txt"), b"winter".as_slice()),
+        ];
+        let mut tar = tar::Builder::new(Vec::new());
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, data) in &entries {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(data.len() as u64);
+            header.set_mode(0o644);
+            tar.append_data(&mut header, name, *data).unwrap();
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(data).unwrap();
+        }
+        fs::write(work.join("archive.tar"), tar.into_inner().unwrap()).unwrap();
+        fs::write(work.join("archive.zip"), zip.finish().unwrap().into_inner()).unwrap();
+
+        for (archive, target) in [
+            ("archive.tar", "restored-tar"),
+            ("archive.zip", "restored-zip"),
+        ] {
+            let output = run(&work, &["extract", archive, "-o", target]);
+            let destination = work.join(target);
+            if aliases {
+                assert!(!output.status.success());
+                assert!(
+                    String::from_utf8_lossy(&output.stderr).contains("identify the same directory")
+                );
+                assert!(!destination.exists());
+            } else {
+                assert_success(output);
+                for (name, data) in &entries {
+                    assert_eq!(fs::read(destination.join(name)).unwrap(), *data);
+                }
+            }
+            assert!(fs::read_dir(&work).unwrap().all(|entry| {
+                !entry
+                    .unwrap()
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".crimpbit-")
+            }));
+        }
+    }
+}
