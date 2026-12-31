@@ -20,5 +20,5 @@ renamore = "0.3.2"
 tar = { version = "0.4.47", default-features = false }
 tempfile = "3"
 zlib-rs = { version = "0.6.10", default-features = false, features = ["std"] }
-zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2"] }
 zstd = { version = "0.14.6", default-features = false }
