@@ -60,6 +60,8 @@ def main():
     parser.add_argument("--crimpbit", type=Path, required=True)
     parser.add_argument("--gnu-gzip", type=Path, required=True)
     parser.add_argument("--zstd", type=Path, required=True)
+    parser.add_argument("--lz4", type=Path)
+    parser.add_argument("--xz", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     source = bytes(range(256)) * 4096 + b"final marker\n"
@@ -76,6 +78,18 @@ def main():
             ["--format", "zstd"],
         ),
     }
+    if args.lz4:
+        profiles["lz4"] = (
+            [args.lz4, "--single-thread", "-q", "-1", "-c", "-"],
+            [args.lz4, "-d", "-q", "-c", "-"],
+            ["--format", "lz4"],
+        )
+    if args.xz:
+        profiles["xz"] = (
+            [args.xz, "-T1", "-6", "-c", "-"],
+            [args.xz, "-T1", "-d", "-c", "-"],
+            ["--format", "xz"],
+        )
     with TemporaryDirectory(prefix="crimpbit-pipeline-") as temporary:
         results = {
             name: check_pipeline(args.crimpbit, *commands, source, Path(temporary))
@@ -87,6 +101,10 @@ def main():
         "gnu_gzip_version": subprocess.check_output([args.gnu_gzip, "--version"], text=True).splitlines()[0],
         "zstd_version": subprocess.check_output([args.zstd, "--version"], text=True).splitlines()[0],
     }
+    for name, tool in (("lz4", args.lz4), ("xz", args.xz)):
+        if tool:
+            result = subprocess.run([tool, "--version"], capture_output=True, text=True, check=True)
+            environment[f"{name}_version"] = (result.stdout or result.stderr).strip()
     args.output.write_text(
         json.dumps({
             "environment": environment,

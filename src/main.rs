@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
@@ -9,6 +9,7 @@ use tempfile::NamedTempFile;
 use crate::codec::Format;
 
 mod codec;
+mod lz4_stream;
 mod parallel;
 
 #[derive(Parser)]
@@ -20,7 +21,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Compress input to gzip or Zstandard.
+    /// Compress input to gzip, Zstandard, LZ4, or XZ.
     Compress {
         /// File to compress, or - to read stdin.
         input: PathBuf,
@@ -30,7 +31,7 @@ enum Command {
         /// Output format.
         #[arg(long, value_enum, default_value = "gzip")]
         format: Format,
-        /// Compression level. Gzip 0–9 (default 6), Zstandard 1–19 (default 3).
+        /// Compression level. Gzip and XZ 0–9 (default 6), Zstandard 1–19 (default 3), LZ4 1.
         #[arg(short, long)]
         level: Option<u32>,
         /// Enable experimental parallel gzip with this many workers.
@@ -40,7 +41,7 @@ enum Command {
         #[arg(long, requires = "threads", value_parser = clap::value_parser!(u16).range(32..=4096))]
         block_size_kib: Option<u16>,
     },
-    /// Decompress gzip or Zstandard, detected by its stream header.
+    /// Decompress input using its stream header to detect the format.
     Decompress {
         /// File to decompress, or - to read stdin.
         input: PathBuf,
@@ -51,7 +52,7 @@ enum Command {
         #[arg(long)]
         max_output_bytes: Option<u64>,
     },
-    /// Decode and check a gzip or Zstandard stream without writing a file.
+    /// Decode and check a compressed stream without writing a file.
     Verify {
         /// File to verify, or - to read stdin.
         input: PathBuf,
@@ -123,16 +124,15 @@ fn main() -> Result<()> {
             };
 
             write_output(&input, &output, |output| {
-                format.decompress(source, output, max_output_bytes)
+                codec::copy_decoded(source, output, max_output_bytes)
             })
         }
         Command::Verify {
             input,
             max_output_bytes,
         } => {
-            let (format, source) = open_compressed(&input)?;
-            format
-                .decompress(source, io::sink(), max_output_bytes)
+            let (_, source) = open_compressed(&input)?;
+            codec::copy_decoded(source, io::sink(), max_output_bytes)
                 .with_context(|| format!("could not verify {}", input.display()))
         }
     }
@@ -151,18 +151,22 @@ fn open_input(input_path: &Path) -> Result<Box<dyn BufRead>> {
     Ok(Box::new(BufReader::new(file)))
 }
 
-fn open_compressed(input_path: &Path) -> Result<(Format, impl BufRead)> {
-    let mut source = open_input(input_path)?;
-    let mut header = [0; 4];
-    source.read_exact(&mut header).with_context(|| {
+fn open_compressed(input_path: &Path) -> Result<(Format, Box<dyn Read>)> {
+    // A stream consisting entirely of shared skippable frames has no codec-specific payload.
+    let metadata_only_format = if input_path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(Format::Lz4.extension()))
+    {
+        Format::Lz4
+    } else {
+        Format::Zstd
+    };
+    codec::open_decoder(open_input(input_path)?, metadata_only_format).with_context(|| {
         format!(
-            "could not read a gzip or Zstandard header from {}",
+            "could not open the compressed stream {}",
             input_path.display()
         )
-    })?;
-    let format = Format::detect(header)
-        .with_context(|| format!("could not identify {}", input_path.display()))?;
-    Ok((format, Cursor::new(header).chain(source)))
+    })
 }
 
 fn write_output(

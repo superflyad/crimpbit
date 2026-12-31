@@ -1,0 +1,31 @@
+# Directory archive design
+
+The archive milestone adds a way to group, inspect, and restore directory trees. The first implementation will use tar over the existing streaming encoders. ZIP will follow as a format with its own directory index and entry compression.
+
+## Tar workflow proposal
+
+| Command | Behavior |
+| --- | --- |
+| `pack DIRECTORY -o OUTPUT --format zstd` | Read regular files and directories into a tar stream and compress it with the selected codec. Use a temporary file for named output. Offer stdout for pipelines. |
+| `list ARCHIVE` | Report entry paths, types, and sizes. Parse headers and finish the outer decode so callers can check the exit status. |
+| `extract ARCHIVE -o DIRECTORY` | Restore the permitted entries inside a newly created staging directory and publish the tree after validation. A destination collision returns an error. |
+
+Format detection belongs to the compressed stream. The archive layer owns entry paths, file types, and metadata. This keeps one compression and output-budget contract across gzip, Zstandard, LZ4, and XZ. Standard tar readers should be able to list and extract the decompressed archive.
+
+## File handling
+
+- Pack archives with names relative to the source root. Exclude the output and any temporary output from the walk. Decide how each input type is represented. Start with regular files and directories.
+- Validate entry paths before writing. Interpret archive paths component by component and reject entries that can escape the staging directory or resolve to filesystem devices. Keep links and special files out of the first extraction contract. Detect file and directory conflicts through exclusive creation inside the stage.
+- Put a private staging directory beside the final destination so publication need not cross filesystems. Use a rename that fails atomically when the destination already exists. The current stable Rust toolchain has no stable directory no-replace API. The `renamore` wrapper exposes the required operation on Linux, macOS, and Windows. Test directory moves and collisions before adopting it. [Rust API status](https://doc.rust-lang.org/std/fs/fn.rename_noreplace.html), [renamore platform behavior](https://docs.rs/renamore/0.3.2/renamore/fn.rename_exclusive.html)
+- Count decoded archive bytes against the selected budget, including headers and padding. Finish reading the compression stream after parsing the tar end marker so checksum or frame errors can prevent publication. Report the practical disk requirements of a staged extraction separately from the codec's memory use.
+
+A local Windows probe of `renamore 0.3.2` moved a staged tree with a nested file into a new destination. An attempted move onto an existing directory returned `AlreadyExists` and preserved both trees. The next check belongs in the archive integration tests on each supported platform.
+
+## Evidence to collect
+
+1. Cross-test archive contents and names in both directions with independent tar tools. Include files, empty directories, UTF-8 names, large entries, and nested trees.
+2. Test path and type validation, duplicate destinations, write failures, late corruption, and exact decoded-byte limits. Check that existing destinations and files outside the staging tree are preserved.
+3. Test no-clobber directory publication on each supported platform. Measure archive size, pack and extract time, and resource use for representative directory workloads.
+4. Compare ZIP against established ZIP tools on the same cases. Its existing central directory and per-entry checksums need their own validation, along with a decision about seekable input.
+
+The intended advantage is consistent handling across codecs and archives. A script should be able to set an extraction budget and rely on the same destination policy regardless of format.

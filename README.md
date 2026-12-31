@@ -4,19 +4,19 @@
 
 Crimpbit is an open-source project building one compression CLI for Windows, macOS, and Linux. The goal is to support multiple standard formats through consistent commands for everyday files, automation, and larger workloads.
 
-The current build supports streaming gzip and Zstandard, with experimental bounded-memory parallel compression for gzip. The [roadmap](ROADMAP.md) covers additional formats, pipeline support, and archives.
+The current build supports streaming gzip, Zstandard, LZ4, and XZ, with experimental bounded-memory parallel compression for gzip. The [roadmap](ROADMAP.md) tracks format and archive work.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
 ## Quick start
 
-From a Crimpbit checkout, install with a recent stable Rust toolchain and a C compiler for the bundled Zstandard library.
+From a Crimpbit checkout, install with a recent stable Rust toolchain and a C compiler for the bundled codec libraries.
 
 ```sh
 cargo install --locked --path .
 ```
 
-Compress a file using the default gzip format or select Zstandard. Decompression detects the format from the file header.
+Compress a file using the default gzip format or select `zstd`, `lz4`, or `xz`. Decompression detects the format from the stream header.
 
 ```sh
 crimpbit compress example.txt
@@ -25,9 +25,9 @@ crimpbit decompress example.txt.zst --output restored.txt --max-output-bytes 104
 crimpbit --help
 ```
 
-Compression appends `.gz` or `.zst`. Decompression removes the matching extension. Use `--output` (`-o`) to choose a destination or to decompress a file with a different extension. Gzip accepts levels 0–9 and defaults to 6. Zstandard accepts levels 1–19 and defaults to 3.
+Compression appends the format extension (`.gz`, `.zst`, `.lz4`, or `.xz`). Decompression removes the matching extension. Use `--output` (`-o`) to choose a destination or to decompress a file with a different extension. Gzip and XZ accept 0–9 and default to 6. Zstandard accepts 1–19 and defaults to 3. LZ4 uses its fast level 1.
 
-Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It creates the final destination only after decoding succeeds, including any checksums in the stream. Use `--max-output-bytes` to enforce a decoded-byte budget for either format. Zstandard decoding supports frame windows up to 128 MiB.
+Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It creates the final destination only after decoding succeeds, including any checksums in the stream. Use `--max-output-bytes` to enforce a decoded-byte budget. A 128 MiB maximum applies to the Zstandard frame window and to liblzma's XZ decoder memory setting.
 
 ### Verify files and use shell pipelines
 

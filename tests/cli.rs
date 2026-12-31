@@ -17,6 +17,14 @@ const FIRST_FRAME: &[u8] =
 const SECOND_FRAME: &[u8] =
     b"\x28\xb5\x2f\xfd\x24\x12\x91\x00\x00second zstd frame\n\xf9\xf6\xf8\xe7";
 const EMPTY_FRAME: &[u8] = b"\x28\xb5\x2f\xfd\x24\x00\x01\x00\x00\x99\xe9\xd8\x51";
+// Checksummed test streams from the native LZ4 1.12.0 and XZ 5.8.5 CLIs.
+const LZ4_FRAME: &[u8] = b"\x04\x22\x4d\x18\x64\x40\xa7\x10\x00\x00\x80first LZ4 frame\n\
+    \x00\x00\x00\x00\x8b\x7f\x14\x0d";
+const XZ_STREAM: &[u8] = b"\xfd\x37\x7a\x58\x5a\x00\x00\x04\xe6\xd6\xb4\x46\x02\x00\x21\x01\
+    \x0c\x00\x00\x00\x8f\x98\x41\x9c\x01\x00\x0carchive test\n\x00\x00\x00\x00\x14\xd9\x9c\
+    \x36\x28\x2d\xab\x5b\x00\x01\x25\x0d\x71\x19\xc4\xb6\x1f\xb6\xf3\x7d\x01\x00\x00\x00\
+    \x00\x04\x59\x5a";
+const SKIPPABLE: &[u8] = b"\x50\x2a\x4d\x18\x03\x00\x00\x00tag";
 
 fn run(directory: &Path, arguments: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_crimpbit"))
@@ -127,8 +135,7 @@ fn zstandard_round_trip_uses_a_checksummed_frame_and_guesses_the_format_from_byt
 fn supports_concatenated_zstandard_frames_with_skippable_metadata() {
     let temp = tempfile::tempdir().unwrap();
     let directory = temp.path();
-    let metadata = b"\x50\x2a\x4d\x18\x03\x00\x00\x00tag";
-    let frames = [metadata, FIRST_FRAME, metadata, SECOND_FRAME].concat();
+    let frames = [SKIPPABLE, FIRST_FRAME, SKIPPABLE, SECOND_FRAME].concat();
     fs::write(directory.join("combined.ZST"), &frames).unwrap();
     assert_success(run(directory, &["decompress", "combined.ZST"]));
     let original = b"first zstd frame\nsecond zstd frame\n";
@@ -149,6 +156,89 @@ fn supports_concatenated_zstandard_frames_with_skippable_metadata() {
     assert!(!overflow.status.success());
     assert!(String::from_utf8_lossy(&overflow.stderr).contains("decompressed output exceeds"));
     assert!(!directory.join("limited").exists());
+}
+
+#[test]
+fn lz4_handles_shared_metadata_empty_blocks_and_multiple_frames() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let empty_block = b"\x00\x00\x00\x80";
+    let frames = [
+        SKIPPABLE,
+        &LZ4_FRAME[..7],
+        empty_block,
+        &LZ4_FRAME[7..],
+        SKIPPABLE,
+        LZ4_FRAME,
+    ]
+    .concat();
+    fs::write(directory.join("combined.LZ4"), &frames).unwrap();
+    assert_success(run(directory, &["decompress", "combined.LZ4"]));
+    assert_eq!(
+        fs::read(directory.join("combined")).unwrap(),
+        b"first LZ4 frame\nfirst LZ4 frame\n"
+    );
+    fs::write(
+        directory.join("cut.lz4"),
+        [&LZ4_FRAME[..7], empty_block].concat(),
+    )
+    .unwrap();
+    assert!(!run(directory, &["decompress", "cut.lz4"]).status.success());
+    assert!(!directory.join("cut").exists());
+
+    fs::write(directory.join("metadata.lz4"), SKIPPABLE).unwrap();
+    assert_success(run(directory, &["decompress", "metadata.lz4"]));
+    assert!(fs::read(directory.join("metadata")).unwrap().is_empty());
+}
+
+#[test]
+fn xz_handles_stream_padding_and_applies_one_budget_across_streams() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let padded = [XZ_STREAM, &[0; 4], XZ_STREAM, &[0; 4]].concat();
+    fs::write(directory.join("archive.xz"), &padded).unwrap();
+    assert_success(run(
+        directory,
+        &["decompress", "archive.xz", "--max-output-bytes", "26"],
+    ));
+    assert_eq!(
+        fs::read(directory.join("archive")).unwrap(),
+        b"archive test\narchive test\n"
+    );
+    let limited = run(
+        directory,
+        &[
+            "decompress",
+            "archive.xz",
+            "-o",
+            "limited",
+            "--max-output-bytes",
+            "25",
+        ],
+    );
+    assert!(!limited.status.success());
+    assert!(String::from_utf8_lossy(&limited.stderr).contains("decompressed output exceeds"));
+    assert!(!directory.join("limited").exists());
+}
+
+#[test]
+fn xz_rejects_an_advertised_dictionary_above_the_memory_limit() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let mut frame = XZ_STREAM.to_vec();
+    frame[16] = 32; // A 256 MiB LZMA2 dictionary in this fixture's block header.
+    let block_crc = crc32fast::hash(&frame[12..20]).to_le_bytes();
+    frame[20..24].copy_from_slice(&block_crc);
+    fs::write(directory.join("wide.xz"), frame).unwrap();
+
+    let output = run(directory, &["decompress", "wide.xz"]);
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .to_lowercase()
+            .contains("memory limit")
+    );
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
 }
 
 #[test]
@@ -230,7 +320,7 @@ fn compresses_and_decompresses_binary_pipes_without_status_text() {
     let directory = temp.path();
     let original = (0..=255_u8).collect::<Vec<_>>().repeat(2048);
     fs::write(directory.join("source"), &original).unwrap();
-    for format in ["gzip", "zstd"] {
+    for format in ["gzip", "zstd", "lz4", "xz"] {
         let piped = run_with_stdin(directory, &["compress", "-", "--format", format], &original);
         let named = run(
             directory,
@@ -252,7 +342,12 @@ fn compresses_and_decompresses_binary_pipes_without_status_text() {
 fn verifies_files_and_stdin_without_creating_output() {
     let temp = tempfile::tempdir().unwrap();
     let directory = temp.path();
-    for (encoded, length) in [(FIRST_MEMBER, "13"), (FIRST_FRAME, "17")] {
+    for (encoded, length) in [
+        (FIRST_MEMBER, "13"),
+        (FIRST_FRAME, "17"),
+        (LZ4_FRAME, "16"),
+        (XZ_STREAM, "13"),
+    ] {
         fs::write(directory.join("payload.stream"), encoded).unwrap();
         for verified in [
             run(
@@ -289,7 +384,7 @@ fn pipe_failures_report_errors_and_respect_the_output_budget() {
     let temp = tempfile::tempdir().unwrap();
     let directory = temp.path();
     let original = b"validated prefix\n".repeat(32_768);
-    for format in ["gzip", "zstd"] {
+    for format in ["gzip", "zstd", "lz4", "xz"] {
         let encoded = run_with_stdin(directory, &["compress", "-", "--format", format], &original);
         assert!(encoded.status.success(), "{:?}", encoded.stderr);
         let cap = 65_536;

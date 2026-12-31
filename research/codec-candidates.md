@@ -43,4 +43,29 @@ $data = "../crimpbit-research-data"
 python -B research/experiments/codec_candidates.py --lz4 "$data/tools/lz4.exe" --xz "$data/tools/xz.exe" --zstd "$data/tools/zstd.exe" --silesia "$data/silesia" --output "$data/codec-candidates.json"
 ```
 
-The results compare upstream Windows tools and are evidence for prioritizing formats. They do not measure the Rust integrations or other operating systems.
+These first results compare upstream Windows tools and establish the format decisions.
+
+## Crimpbit integration
+
+LZ4 emits 256 KiB blocks with a content checksum through bundled liblz4 1.10.0. An initial Rust decoder rejected a valid empty uncompressed block that the upstream CLI accepted. The current adapter uses liblz4's streaming frame API, preserves unconsumed bytes across frames, and keeps the empty-block case in the regression suite. Detection skips leading shared metadata until the first codec-specific frame. [LZ4 format](https://github.com/lz4/lz4/blob/v1.12.0/doc/lz4_Frame_format.md), [decoder](../src/lz4_stream.rs)
+
+XZ uses bundled liblzma 5.8.5, emits CRC64, and uses a 128 MiB decoder memory limit. Tests cover concatenated streams and standard stream padding. Both formats use the same decoded-byte budget and named-file publication rules as gzip and Zstandard. [XZ specification](https://tukaani.org/xz/xz-file-format.txt), [codec source](../src/codec.rs), [regression cases](../tests/cli.rs)
+
+The five-profile interoperability experiment round-tripped serial gzip, parallel gzip, Zstandard, LZ4, and XZ through both Crimpbit and the respective upstream executables. It exercised decoded-byte limits, silent verification, truncated input, and staging cleanup. The [raw pipe results](experiments/codec-pipelines-windows.json) include the tested binary digest. To reproduce this extension of the [pipeline experiment](pipelines.md#reproduce), add the `--lz4` and `--xz` executable paths.
+
+### Integration measurements
+
+A second Windows run included the Crimpbit CLI beside the native references. All processes wrote via stdout to the same kind of harness-opened output. The measurements include process startup and reads from warm local files. The size changes below use two presets within Crimpbit, and all times are median file-decode milliseconds.
+
+| Input | Comparison | Crimpbit size difference | Crimpbit decode, candidate / Zstandard | Upstream candidate decode |
+| --- | --- | ---: | ---: | ---: |
+| `mr` | LZ4 1 vs Zstd 1 | +42.58% | 48.83 / 57.37 | 26.42 |
+| `osdb` | LZ4 1 vs Zstd 1 | +40.95% | 49.03 / 43.73 | 24.12 |
+| `nci` | LZ4 1 vs Zstd 1 | +94.32% | 89.04 / 102.28 | 33.44 |
+| `reymont` | XZ 6 vs Zstd 19 | −2.24% | 76.45 / 41.78 | 55.38 |
+| `samba` | XZ 6 vs Zstd 19 | −2.80% | 205.08 / 75.96 | 152.02 |
+| `sao` | XZ 6 vs Zstd 19 | −11.71% | 211.65 / 42.54 | 140.57 |
+
+Crimpbit matched the upstream XZ archive sizes on all three archive inputs. In this run, the Crimpbit LZ4 process peaked at roughly 5.5–5.6 MiB of working set for a file decode. The upstream LZ4 process used 13.1–18.9 MiB and completed sooner. Those are whole-process observations from different integrations and frame layouts. Both speed and output size matter when choosing LZ4. XZ remains useful when the measured storage savings justify the additional decode costs. [Integration samples, encode times, and peak counters](experiments/codec-integration-windows.json)
+
+To reproduce, rerun the candidate benchmark with `--crimpbit target/release/crimpbit.exe` and write to a separate output file. The four output formats and the shared file policy are implemented locally. The performance evidence in this report comes from Windows.

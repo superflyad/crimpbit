@@ -27,6 +27,13 @@ def digest(path):
 
 
 def commands(executables, name, level, source, archive):
+    if name.startswith("crimpbit-"):
+        tool = executables["crimpbit"]
+        codec = name.removeprefix("crimpbit-")
+        return (
+            [tool, "compress", source, "--format", codec, "-l", str(level), "-o", "-"],
+            [tool, "decompress", archive, "-o", "-"],
+        )
     tool = executables[name]
     if name == "lz4":
         return (
@@ -107,6 +114,7 @@ def main():
     parser.add_argument("--lz4", type=Path, required=True)
     parser.add_argument("--xz", type=Path, required=True)
     parser.add_argument("--zstd", type=Path, required=True)
+    parser.add_argument("--crimpbit", type=Path, help="include Crimpbit codec comparisons")
     parser.add_argument("--silesia", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repeats", type=int, default=3)
@@ -114,12 +122,20 @@ def main():
     if args.repeats < 1:
         parser.error("--repeats must be positive")
     executables = {"lz4": args.lz4, "xz": args.xz, "zstd": args.zstd}
+    integration_profiles = {
+        "latency": (("crimpbit-lz4", 1), ("crimpbit-zstd", 1)),
+        "archive": (("crimpbit-xz", 6), ("crimpbit-zstd", 19)),
+    }
+    if args.crimpbit:
+        executables["crimpbit"] = args.crimpbit
     read_memory = windows_process_memory()
     cohorts = {}
     with TemporaryDirectory(prefix="crimpbit-codec-candidates-") as temporary:
         scratch = Path(temporary)
         for cohort, (files, profiles) in COHORTS.items():
             cohorts[cohort] = {}
+            if args.crimpbit:
+                profiles = profiles + integration_profiles[cohort]
             for name in files:
                 cohorts[cohort][name] = measure(
                     executables, args.silesia / name, scratch, profiles, args.repeats, read_memory
