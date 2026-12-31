@@ -1,0 +1,959 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "python_zlib": "1.3.1.zlib-ng",
+    "zstd": "1.5.7",
+    "brotli_package": "1.2.1",
+    "lz4_package": "4.4.5",
+    "lz4_library": "1.9.4",
+    "libdeflate_binary_sha256": "a9b36be23b032c9b462bfa90fc46a34fe4c32617d86ce3a4d777968997913265",
+    "repeats": 5
+  },
+  "datasets": {
+    "dickens": {
+      "bytes": 10192446,
+      "sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "codecs": {
+        "lz4-0": {
+          "compressed_bytes": 6430053,
+          "compress": {
+            "samples_seconds": [
+              0.0246442,
+              0.0239488,
+              0.023284,
+              0.0227701,
+              0.0230109
+            ],
+            "median_seconds": 0.023284
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0065253,
+              0.0061608,
+              0.0061931,
+              0.0063064,
+              0.0063842
+            ],
+            "median_seconds": 0.0063064
+          }
+        },
+        "zstd-3": {
+          "compressed_bytes": 3663508,
+          "compress": {
+            "samples_seconds": [
+              0.0617417,
+              0.0607753,
+              0.053762,
+              0.0574645,
+              0.0549121
+            ],
+            "median_seconds": 0.0574645
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0178784,
+              0.0175062,
+              0.0157589,
+              0.0159449,
+              0.0148983
+            ],
+            "median_seconds": 0.0159449
+          }
+        },
+        "zstd-9": {
+          "compressed_bytes": 3282528,
+          "compress": {
+            "samples_seconds": [
+              0.2839997,
+              0.272484,
+              0.2755576,
+              0.2446433,
+              0.2568291
+            ],
+            "median_seconds": 0.272484
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0182232,
+              0.0157917,
+              0.0149291,
+              0.0149096,
+              0.0149151
+            ],
+            "median_seconds": 0.0149291
+          }
+        },
+        "brotli-5": {
+          "compressed_bytes": 3381416,
+          "compress": {
+            "samples_seconds": [
+              0.2803424,
+              0.2948733,
+              0.2601267,
+              0.257654,
+              0.2575637
+            ],
+            "median_seconds": 0.2601267
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0233938,
+              0.0247586,
+              0.0211653,
+              0.0220957,
+              0.0226853
+            ],
+            "median_seconds": 0.0226853
+          }
+        },
+        "python-gzip-1": {
+          "compressed_bytes": 6023637,
+          "compress": {
+            "samples_seconds": [
+              0.0434201,
+              0.0501381,
+              0.0471829,
+              0.0444127,
+              0.046007
+            ],
+            "median_seconds": 0.046007
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.022918,
+              0.0241967,
+              0.0230823,
+              0.0229576,
+              0.0230747
+            ],
+            "median_seconds": 0.0230747
+          }
+        },
+        "libdeflate-1": {
+          "compressed_bytes": 4217543,
+          "compress": {
+            "samples_seconds": [
+              0.0508528,
+              0.0542613,
+              0.0456821,
+              0.0441915,
+              0.0442473
+            ],
+            "median_seconds": 0.0456821
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0125569,
+              0.0156102,
+              0.0122822,
+              0.0119273,
+              0.0122089
+            ],
+            "median_seconds": 0.0122822
+          }
+        },
+        "python-gzip-6": {
+          "compressed_bytes": 3895414,
+          "compress": {
+            "samples_seconds": [
+              0.1923448,
+              0.1953934,
+              0.1633703,
+              0.1634417,
+              0.1686592
+            ],
+            "median_seconds": 0.1686592
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0185477,
+              0.0194246,
+              0.0174387,
+              0.0170139,
+              0.0175403
+            ],
+            "median_seconds": 0.0175403
+          }
+        },
+        "libdeflate-6": {
+          "compressed_bytes": 3859454,
+          "compress": {
+            "samples_seconds": [
+              0.1042142,
+              0.1170825,
+              0.1066941,
+              0.1038919,
+              0.1071096
+            ],
+            "median_seconds": 0.1066941
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.011149,
+              0.0117788,
+              0.0115727,
+              0.0107173,
+              0.0104968
+            ],
+            "median_seconds": 0.011149
+          }
+        },
+        "python-gzip-9": {
+          "compressed_bytes": 3859120,
+          "compress": {
+            "samples_seconds": [
+              0.4404665,
+              0.4453897,
+              0.3882449,
+              0.3723265,
+              0.3860901
+            ],
+            "median_seconds": 0.3882449
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0180385,
+              0.0182083,
+              0.017585,
+              0.0183894,
+              0.0166503
+            ],
+            "median_seconds": 0.0180385
+          }
+        },
+        "libdeflate-9": {
+          "compressed_bytes": 3810372,
+          "compress": {
+            "samples_seconds": [
+              0.2146542,
+              0.192098,
+              0.1972628,
+              0.1795946,
+              0.1823351
+            ],
+            "median_seconds": 0.192098
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0116754,
+              0.0116855,
+              0.0119019,
+              0.0106811,
+              0.010717
+            ],
+            "median_seconds": 0.0116754
+          }
+        }
+      }
+    },
+    "mozilla": {
+      "bytes": 51220480,
+      "sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+      "codecs": {
+        "lz4-0": {
+          "compressed_bytes": 26441657,
+          "compress": {
+            "samples_seconds": [
+              0.0738901,
+              0.0742321,
+              0.0741027,
+              0.0745988,
+              0.0741933
+            ],
+            "median_seconds": 0.0741933
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0293714,
+              0.0290453,
+              0.029276,
+              0.0291503,
+              0.0291401
+            ],
+            "median_seconds": 0.0291503
+          }
+        },
+        "zstd-3": {
+          "compressed_bytes": 18227300,
+          "compress": {
+            "samples_seconds": [
+              0.1951757,
+              0.1844309,
+              0.1939698,
+              0.1827873,
+              0.1785451
+            ],
+            "median_seconds": 0.1844309
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0707699,
+              0.0725361,
+              0.0763122,
+              0.066488,
+              0.0649
+            ],
+            "median_seconds": 0.0707699
+          }
+        },
+        "zstd-9": {
+          "compressed_bytes": 16665343,
+          "compress": {
+            "samples_seconds": [
+              0.7196018,
+              0.71709,
+              0.7129662,
+              0.8051858,
+              0.6910026
+            ],
+            "median_seconds": 0.71709
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0668225,
+              0.0657116,
+              0.0651416,
+              0.0813863,
+              0.0650008
+            ],
+            "median_seconds": 0.0657116
+          }
+        },
+        "brotli-5": {
+          "compressed_bytes": 16473409,
+          "compress": {
+            "samples_seconds": [
+              0.7441465,
+              0.7784079,
+              0.7641982,
+              0.7958348,
+              0.7588119
+            ],
+            "median_seconds": 0.7641982
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.1303679,
+              0.1286971,
+              0.139028,
+              0.1318444,
+              0.1298119
+            ],
+            "median_seconds": 0.1303679
+          }
+        },
+        "python-gzip-1": {
+          "compressed_bytes": 23990843,
+          "compress": {
+            "samples_seconds": [
+              0.2029723,
+              0.2064747,
+              0.2001071,
+              0.2019293,
+              0.2009199
+            ],
+            "median_seconds": 0.2019293
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0906707,
+              0.0932489,
+              0.0907818,
+              0.0923384,
+              0.0936959
+            ],
+            "median_seconds": 0.0923384
+          }
+        },
+        "libdeflate-1": {
+          "compressed_bytes": 20192979,
+          "compress": {
+            "samples_seconds": [
+              0.2010209,
+              0.206335,
+              0.2031446,
+              0.2247523,
+              0.1992372
+            ],
+            "median_seconds": 0.2031446
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0652503,
+              0.0842173,
+              0.0652534,
+              0.0717913,
+              0.0649534
+            ],
+            "median_seconds": 0.0652534
+          }
+        },
+        "python-gzip-6": {
+          "compressed_bytes": 19415664,
+          "compress": {
+            "samples_seconds": [
+              0.6908295,
+              0.6968545,
+              0.6311206,
+              0.6627592,
+              0.6309207
+            ],
+            "median_seconds": 0.6627592
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0959564,
+              0.0906807,
+              0.0881381,
+              0.0879849,
+              0.0885295
+            ],
+            "median_seconds": 0.0885295
+          }
+        },
+        "libdeflate-6": {
+          "compressed_bytes": 18805409,
+          "compress": {
+            "samples_seconds": [
+              0.3921069,
+              0.4222586,
+              0.4025661,
+              0.3844346,
+              0.3919559
+            ],
+            "median_seconds": 0.3921069
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.064315,
+              0.0714641,
+              0.0668334,
+              0.0643403,
+              0.0642275
+            ],
+            "median_seconds": 0.0643403
+          }
+        },
+        "python-gzip-9": {
+          "compressed_bytes": 19031985,
+          "compress": {
+            "samples_seconds": [
+              1.7680825,
+              1.8193676,
+              1.7791814,
+              1.7732347,
+              1.7729925
+            ],
+            "median_seconds": 1.7732347
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0858479,
+              0.0878121,
+              0.0864682,
+              0.0885067,
+              0.0883675
+            ],
+            "median_seconds": 0.0878121
+          }
+        },
+        "libdeflate-9": {
+          "compressed_bytes": 18713677,
+          "compress": {
+            "samples_seconds": [
+              0.869243,
+              0.8675438,
+              0.8908293,
+              0.8818307,
+              0.8662807
+            ],
+            "median_seconds": 0.869243
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.063626,
+              0.0647498,
+              0.0679703,
+              0.0637946,
+              0.064355
+            ],
+            "median_seconds": 0.064355
+          }
+        }
+      }
+    },
+    "xml": {
+      "bytes": 5345280,
+      "sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+      "codecs": {
+        "lz4-0": {
+          "compressed_bytes": 1229422,
+          "compress": {
+            "samples_seconds": [
+              0.0061389,
+              0.0058135,
+              0.0058037,
+              0.0058701,
+              0.0057907
+            ],
+            "median_seconds": 0.0058135
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0030331,
+              0.0029166,
+              0.0032069,
+              0.0029166,
+              0.002899
+            ],
+            "median_seconds": 0.0029166
+          }
+        },
+        "zstd-3": {
+          "compressed_bytes": 635303,
+          "compress": {
+            "samples_seconds": [
+              0.0095972,
+              0.0094173,
+              0.0092933,
+              0.0102681,
+              0.0094616
+            ],
+            "median_seconds": 0.0094616
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0048332,
+              0.0050681,
+              0.0048227,
+              0.0052696,
+              0.0047907
+            ],
+            "median_seconds": 0.0048332
+          }
+        },
+        "zstd-9": {
+          "compressed_bytes": 516934,
+          "compress": {
+            "samples_seconds": [
+              0.0421102,
+              0.0421825,
+              0.0413828,
+              0.042593,
+              0.0414996
+            ],
+            "median_seconds": 0.0421102
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.004505,
+              0.0046227,
+              0.0049515,
+              0.004777,
+              0.0044593
+            ],
+            "median_seconds": 0.0046227
+          }
+        },
+        "brotli-5": {
+          "compressed_bytes": 520795,
+          "compress": {
+            "samples_seconds": [
+              0.0436295,
+              0.0434318,
+              0.0425618,
+              0.0431825,
+              0.0428857
+            ],
+            "median_seconds": 0.0431825
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.007344,
+              0.0059446,
+              0.0060357,
+              0.006133,
+              0.0060007
+            ],
+            "median_seconds": 0.0060357
+          }
+        },
+        "python-gzip-1": {
+          "compressed_bytes": 1183191,
+          "compress": {
+            "samples_seconds": [
+              0.01052,
+              0.0096998,
+              0.0095591,
+              0.0102356,
+              0.0094367
+            ],
+            "median_seconds": 0.0096998
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0055409,
+              0.0054437,
+              0.0052755,
+              0.0052864,
+              0.0054472
+            ],
+            "median_seconds": 0.0054437
+          }
+        },
+        "libdeflate-1": {
+          "compressed_bytes": 887726,
+          "compress": {
+            "samples_seconds": [
+              0.0123591,
+              0.0122184,
+              0.0119772,
+              0.0122125,
+              0.012198
+            ],
+            "median_seconds": 0.0122125
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0036135,
+              0.003607,
+              0.0035234,
+              0.0035668,
+              0.0036165
+            ],
+            "median_seconds": 0.003607
+          }
+        },
+        "python-gzip-6": {
+          "compressed_bytes": 679493,
+          "compress": {
+            "samples_seconds": [
+              0.0339515,
+              0.0348693,
+              0.0341368,
+              0.0340757,
+              0.0354574
+            ],
+            "median_seconds": 0.0341368
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0043014,
+              0.0043652,
+              0.0043509,
+              0.0044954,
+              0.0049035
+            ],
+            "median_seconds": 0.0043652
+          }
+        },
+        "libdeflate-6": {
+          "compressed_bytes": 684423,
+          "compress": {
+            "samples_seconds": [
+              0.0246238,
+              0.0239981,
+              0.0246003,
+              0.0262464,
+              0.0238432
+            ],
+            "median_seconds": 0.0246003
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0032842,
+              0.0031817,
+              0.0031869,
+              0.0033683,
+              0.0032384
+            ],
+            "median_seconds": 0.0032384
+          }
+        },
+        "python-gzip-9": {
+          "compressed_bytes": 661899,
+          "compress": {
+            "samples_seconds": [
+              0.0678516,
+              0.0672224,
+              0.0675465,
+              0.0713277,
+              0.0668435
+            ],
+            "median_seconds": 0.0675465
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0043017,
+              0.0042565,
+              0.0043567,
+              0.0050015,
+              0.0041638
+            ],
+            "median_seconds": 0.0043017
+          }
+        },
+        "libdeflate-9": {
+          "compressed_bytes": 649512,
+          "compress": {
+            "samples_seconds": [
+              0.0466763,
+              0.0461625,
+              0.0458207,
+              0.0461271,
+              0.0460091
+            ],
+            "median_seconds": 0.0461271
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0037728,
+              0.0032992,
+              0.0032469,
+              0.0035022,
+              0.0031847
+            ],
+            "median_seconds": 0.0032992
+          }
+        }
+      }
+    },
+    "uniform-1mib": {
+      "bytes": 1048576,
+      "sha256": "cdb80e59308d85e832c4880cd8de244c9ddcade13a0d4a140599d0a00525a7da",
+      "codecs": {
+        "lz4-0": {
+          "compressed_bytes": 1048663,
+          "compress": {
+            "samples_seconds": [
+              0.0006446,
+              0.0006431,
+              0.0006709,
+              0.0006595,
+              0.0006609
+            ],
+            "median_seconds": 0.0006595
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0004771,
+              0.0004684,
+              0.0005016,
+              0.0004795,
+              0.0004449
+            ],
+            "median_seconds": 0.0004771
+          }
+        },
+        "zstd-3": {
+          "compressed_bytes": 1048613,
+          "compress": {
+            "samples_seconds": [
+              0.0008876,
+              0.0007545,
+              0.0010442,
+              0.0010606,
+              0.0008445
+            ],
+            "median_seconds": 0.0008876
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0005997,
+              0.0005424,
+              0.0007451,
+              0.0006363,
+              0.0005942
+            ],
+            "median_seconds": 0.0005997
+          }
+        },
+        "zstd-9": {
+          "compressed_bytes": 1048613,
+          "compress": {
+            "samples_seconds": [
+              0.0026342,
+              0.0026946,
+              0.0025781,
+              0.0029663,
+              0.0024551
+            ],
+            "median_seconds": 0.0026342
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0005882,
+              0.0006087,
+              0.0006089,
+              0.000589,
+              0.0005359
+            ],
+            "median_seconds": 0.000589
+          }
+        },
+        "brotli-5": {
+          "compressed_bytes": 1048581,
+          "compress": {
+            "samples_seconds": [
+              0.0032528,
+              0.0032838,
+              0.0041298,
+              0.0032846,
+              0.0032052
+            ],
+            "median_seconds": 0.0032838
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0006112,
+              0.0006424,
+              0.000704,
+              0.000589,
+              0.0005733
+            ],
+            "median_seconds": 0.0006112
+          }
+        },
+        "python-gzip-1": {
+          "compressed_bytes": 1105897,
+          "compress": {
+            "samples_seconds": [
+              0.0101924,
+              0.0100131,
+              0.0103687,
+              0.0105616,
+              0.0101488
+            ],
+            "median_seconds": 0.0101924
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0026934,
+              0.00265,
+              0.0030235,
+              0.0030489,
+              0.0027137
+            ],
+            "median_seconds": 0.0027137
+          }
+        },
+        "libdeflate-1": {
+          "compressed_bytes": 1048679,
+          "compress": {
+            "samples_seconds": [
+              0.0057909,
+              0.0058907,
+              0.0060815,
+              0.0063052,
+              0.0061411
+            ],
+            "median_seconds": 0.0060815
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0003891,
+              0.0004227,
+              0.0004377,
+              0.0004596,
+              0.0003964
+            ],
+            "median_seconds": 0.0004227
+          }
+        },
+        "python-gzip-6": {
+          "compressed_bytes": 1048919,
+          "compress": {
+            "samples_seconds": [
+              0.0197045,
+              0.0199157,
+              0.0201105,
+              0.0222415,
+              0.0211449
+            ],
+            "median_seconds": 0.0201105
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0005701,
+              0.0006003,
+              0.000533,
+              0.000542,
+              0.0005431
+            ],
+            "median_seconds": 0.0005431
+          }
+        },
+        "libdeflate-6": {
+          "compressed_bytes": 1048684,
+          "compress": {
+            "samples_seconds": [
+              0.00932,
+              0.0089034,
+              0.0089821,
+              0.009294,
+              0.0100822
+            ],
+            "median_seconds": 0.009294
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0003973,
+              0.0003886,
+              0.0004655,
+              0.0004879,
+              0.0004719
+            ],
+            "median_seconds": 0.0004655
+          }
+        },
+        "python-gzip-9": {
+          "compressed_bytes": 1048914,
+          "compress": {
+            "samples_seconds": [
+              0.0160834,
+              0.0161658,
+              0.016555,
+              0.0175056,
+              0.0167239
+            ],
+            "median_seconds": 0.016555
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0005309,
+              0.0005094,
+              0.0006224,
+              0.0006161,
+              0.0005483
+            ],
+            "median_seconds": 0.0005483
+          }
+        },
+        "libdeflate-9": {
+          "compressed_bytes": 1048684,
+          "compress": {
+            "samples_seconds": [
+              0.0094478,
+              0.0091248,
+              0.0091433,
+              0.0109438,
+              0.0091254
+            ],
+            "median_seconds": 0.0091433
+          },
+          "decompress": {
+            "samples_seconds": [
+              0.0004231,
+              0.0003943,
+              0.0004002,
+              0.0004196,
+              0.0003898
+            ],
+            "median_seconds": 0.0004002
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,6 +36,10 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
+## Research
+
+The [research notes](research/README.md) cover compression fundamentals, open-source implementations, and reproducible experiments.
+
 ## License
 
 Crimpbit is released under the [MIT License](LICENSE).

@@ -25,7 +25,7 @@ enum Command {
         /// Destination path. Defaults to the input path with .gz appended.
         #[arg(short, long)]
         output: Option<PathBuf>,
-        /// Compression level from 0 (store) to 9 (smallest).
+        /// Compression level from 0 (store) to 9 (highest effort).
         #[arg(short, long, default_value_t = 6, value_parser = clap::value_parser!(u32).range(0..=9))]
         level: u32,
     },

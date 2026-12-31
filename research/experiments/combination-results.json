@@ -1,0 +1,163 @@
+{
+  "python": "3.14.4",
+  "python_zlib": "1.3.1.zlib-ng",
+  "python_zstd": "1.5.7",
+  "typed_transforms": {
+    "counter-with-wrap-and-jitter": {
+      "input_bytes": 1048576,
+      "zstd_frame_bytes": {
+        "raw": 737633,
+        "byte-shuffle": 275442,
+        "delta": 214813,
+        "delta-and-byte-shuffle": 135342
+      }
+    },
+    "periodic-sensor-with-noise": {
+      "input_bytes": 1048576,
+      "zstd_frame_bytes": {
+        "raw": 426112,
+        "byte-shuffle": 279892,
+        "delta": 306168,
+        "delta-and-byte-shuffle": 298257
+      }
+    },
+    "uniform-u32": {
+      "input_bytes": 1048576,
+      "zstd_frame_bytes": {
+        "raw": 1048609,
+        "byte-shuffle": 1048609,
+        "delta": 1048609,
+        "delta-and-byte-shuffle": 1048609
+      }
+    }
+  },
+  "shared_dictionary": {
+    "training_records": 2000,
+    "dictionary_bytes": 8192,
+    "workloads": {
+      "same-schema-held-out": {
+        "records": 800,
+        "input_bytes": 154950,
+        "gzip_6_independent_bytes": 135812,
+        "zstd_3_independent_bytes": 130567,
+        "zstd_3_shared_dictionary_frames_bytes": 39196,
+        "zstd_3_shared_dictionary_total_bytes": 47388,
+        "zstd_3_whole_batch_bytes": 19633,
+        "break_even_records_at_observed_saving": 72
+      },
+      "shifted-schema-held-out": {
+        "records": 800,
+        "input_bytes": 157246,
+        "gzip_6_independent_bytes": 135445,
+        "zstd_3_independent_bytes": 129306,
+        "zstd_3_shared_dictionary_frames_bytes": 140336,
+        "zstd_3_shared_dictionary_total_bytes": 148528,
+        "zstd_3_whole_batch_bytes": 45174,
+        "break_even_records_at_observed_saving": null
+      }
+    }
+  },
+  "shared_dictionary_loghub": {
+    "source_sha256": {
+      "HDFS_2k.log": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+      "Spark_2k.log": "2e8b9a37fc5c238253e0b8e18a8bd5e489671def91767ae1192d28c8e1f95901"
+    },
+    "exact_training_rows_excluded": {
+      "hdfs-later-file-rows": 0,
+      "spark-with-hdfs-dictionary": 0
+    },
+    "training_records": 1000,
+    "dictionary_bytes": 8192,
+    "workloads": {
+      "hdfs-later-file-rows": {
+        "records": 1000,
+        "input_bytes": 147246,
+        "gzip_6_independent_bytes": 143383,
+        "zstd_3_independent_bytes": 132315,
+        "zstd_3_shared_dictionary_frames_bytes": 55079,
+        "zstd_3_shared_dictionary_total_bytes": 63271,
+        "zstd_3_whole_batch_bytes": 30555,
+        "break_even_records_at_observed_saving": 107
+      },
+      "spark-with-hdfs-dictionary": {
+        "records": 2000,
+        "input_bytes": 196268,
+        "gzip_6_independent_bytes": 220398,
+        "zstd_3_independent_bytes": 203620,
+        "zstd_3_shared_dictionary_frames_bytes": 204636,
+        "zstd_3_shared_dictionary_total_bytes": 212828,
+        "zstd_3_whole_batch_bytes": 14072,
+        "break_even_records_at_observed_saving": null
+      }
+    }
+  },
+  "repeat_distance": {
+    "16384": {
+      "input_bytes": 24576,
+      "copy_bytes": 8192,
+      "gzip_6_bytes": 16484,
+      "zstd_3_bytes": 16407
+    },
+    "32768": {
+      "input_bytes": 40960,
+      "copy_bytes": 8192,
+      "gzip_6_bytes": 40993,
+      "zstd_3_bytes": 32791
+    },
+    "40960": {
+      "input_bytes": 49152,
+      "copy_bytes": 8192,
+      "gzip_6_bytes": 49187,
+      "zstd_3_bytes": 40983
+    }
+  },
+  "valid_maximum_deflate_distance": {
+    "distance": 32768,
+    "match_length": 258,
+    "gzip_bytes": 32796,
+    "decoded_bytes": 33026,
+    "python_and_crimpbit_verified": true
+  },
+  "gzip_level_reversal_fixture": {
+    "seed": 56,
+    "input_bytes": 79980,
+    "crimpbit_gzip_bytes": {
+      "6": 9207,
+      "9": 9208
+    }
+  },
+  "independent_frames": {
+    "input_bytes": 5345280,
+    "sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+    "frame_sizes": {
+      "5345280": {
+        "frames": 1,
+        "compressed_bytes": {
+          "gzip-6": 679493,
+          "zstd-3": 635299
+        }
+      },
+      "1048576": {
+        "frames": 6,
+        "compressed_bytes": {
+          "gzip-6": 684142,
+          "zstd-3": 652562
+        }
+      },
+      "262144": {
+        "frames": 21,
+        "compressed_bytes": {
+          "gzip-6": 697444,
+          "zstd-3": 731545
+        }
+      },
+      "32768": {
+        "frames": 164,
+        "compressed_bytes": {
+          "gzip-6": 807559,
+          "zstd-3": 866521
+        }
+      }
+    }
+  }
+}
