@@ -12,6 +12,7 @@ This is the pre-publication research record for Crimpbit. It combines academic f
 | [Pipelines and integrity verification](pipelines.md) | Upstream pipe interoperability, decoded-byte caps, and late-error handling |
 | [LZ4 and XZ adoption evidence](codec-candidates.md) | Upstream latency and archival comparisons, resource costs, and format decisions |
 | [Directory archives](archive-design.md) | Compressed tar and ZIP, extraction boundaries, and interoperability evidence |
+| [Archive benchmarks](archive-benchmarks.md) | Archive size, throughput, and process memory against libarchive on directory trees |
 | [Crimpbit audit](crimpbit-audit.md) | The actual gzip and filesystem contract, evidence gaps, and tests that could change the conclusions |
 | [Study plan](study-plan.md) | Graduate-level readings, derivations, implementation exercises, and reproducibility milestones |
 

@@ -1,4 +1,4 @@
-"""Check Crimpbit binary pipes with the upstream gzip and Zstandard CLIs."""
+"""Check Crimpbit binary pipes with upstream gzip, Zstandard, LZ4, and XZ."""
 
 import argparse
 import hashlib
@@ -79,8 +79,14 @@ def main():
         ),
     }
     if args.lz4:
+        help_text = run([args.lz4, "--help"], b"")
+        thread_flag = (
+            ["--single-thread"]
+            if b"--single-thread" in help_text.stdout + help_text.stderr
+            else []
+        )
         profiles["lz4"] = (
-            [args.lz4, "--single-thread", "-q", "-1", "-c", "-"],
+            [args.lz4, *thread_flag, "-q", "-1", "-c", "-"],
             [args.lz4, "-d", "-q", "-c", "-"],
             ["--format", "lz4"],
         )

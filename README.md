@@ -77,7 +77,7 @@ cargo test --locked
 
 ## Research
 
-The [research notes](research/README.md) cover compression fundamentals and open-source implementations. See the [gzip and Zstandard milestone](research/format-foundation.md) for the format comparison, the [pipeline report](research/pipelines.md) for verification and pipe behavior, or the [pigz comparison](research/parallel-gzip-pigz.md) for parallel gzip throughput and memory results.
+The [research notes](research/README.md) cover compression fundamentals and open-source implementations. See the [gzip and Zstandard milestone](research/format-foundation.md) for the format comparison, the [pipeline report](research/pipelines.md) for verification and pipe behavior, the [pigz comparison](research/parallel-gzip-pigz.md) for parallel gzip throughput and memory results, or the [archive benchmark](research/archive-benchmarks.md) for directory pack and extract measurements.
 
 ## License
 

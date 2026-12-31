@@ -1,0 +1,391 @@
+{
+  "environment": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "logical_cpus": 16,
+    "python": "3.12.3",
+    "python_zlib": "1.3",
+    "crimpbit_version": "crimpbit 0.1.0",
+    "crimpbit_binary_sha256": "f07d1469139570e6913823cc2a9c45aba3cfae339468d011de6140c4900470a5",
+    "pigz_version": "pigz 2.8",
+    "pigz_binary_sha256": "53528c9cc662ccb6f7ca19c5b9a1e2823fd1f055136ad6706d67429d9be34824",
+    "gnu_gzip_version": "gzip 1.12"
+  },
+  "level": 6,
+  "repeats": 3,
+  "datasets": {
+    "mozilla": {
+      "input_bytes": 51220480,
+      "sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+      "configurations": {
+        "crimpbit-serial": {
+          "tool": "crimpbit",
+          "workers": null,
+          "block_kib": null,
+          "samples": [
+            {
+              "seconds": 1.546679246
+            },
+            {
+              "seconds": 1.558559405000004
+            },
+            {
+              "seconds": 1.5415004060000044
+            }
+          ],
+          "bytes": 19179185,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 1.546679246
+        },
+        "crimpbit-1w-128k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.7212602240000017
+            },
+            {
+              "seconds": 0.7151625899999985
+            },
+            {
+              "seconds": 0.7537054140000023
+            }
+          ],
+          "bytes": 19407869,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.7212602240000017
+        },
+        "crimpbit-1w-1024k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.5811775909999994
+            },
+            {
+              "seconds": 0.5868240409999999
+            },
+            {
+              "seconds": 0.5942853150000005
+            }
+          ],
+          "bytes": 19421393,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.5868240409999999
+        },
+        "crimpbit-2w-128k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.33313485799999754
+            },
+            {
+              "seconds": 0.33304763099999946
+            },
+            {
+              "seconds": 0.34878817999999967
+            }
+          ],
+          "bytes": 19407878,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.33313485799999754
+        },
+        "crimpbit-2w-1024k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.31608505699999867
+            },
+            {
+              "seconds": 0.316664547000002
+            },
+            {
+              "seconds": 0.30278980399999966
+            }
+          ],
+          "bytes": 19421394,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.31608505699999867
+        },
+        "crimpbit-4w-128k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.1767987220000009
+            },
+            {
+              "seconds": 0.17840273500000237
+            },
+            {
+              "seconds": 0.17618901300000545
+            }
+          ],
+          "bytes": 19407878,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.1767987220000009
+        },
+        "crimpbit-4w-1024k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.16436406900000122
+            },
+            {
+              "seconds": 0.16465323900000328
+            },
+            {
+              "seconds": 0.15994472799999926
+            }
+          ],
+          "bytes": 19421395,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.16436406900000122
+        },
+        "crimpbit-8w-128k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.10867597800000084
+            },
+            {
+              "seconds": 0.1170145900000037
+            },
+            {
+              "seconds": 0.11024476800000116
+            }
+          ],
+          "bytes": 19407874,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.11024476800000116
+        },
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.0991483449999997
+            },
+            {
+              "seconds": 0.09927594100000192
+            },
+            {
+              "seconds": 0.09948074799999773
+            }
+          ],
+          "bytes": 19421395,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.09927594100000192
+        },
+        "pigz-1w-128k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 1.2542532219999991
+            },
+            {
+              "seconds": 1.3008097160000034
+            },
+            {
+              "seconds": 1.2463046029999987
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 1.2542532219999991
+        },
+        "pigz-1w-1024k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 1.2934311980000004
+            },
+            {
+              "seconds": 1.2522959400000033
+            },
+            {
+              "seconds": 1.245338414999999
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 1.2522959400000033
+        },
+        "pigz-2w-128k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.6955609789999997
+            },
+            {
+              "seconds": 0.686400956
+            },
+            {
+              "seconds": 0.6395201439999951
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.686400956
+        },
+        "pigz-2w-1024k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.7327720860000007
+            },
+            {
+              "seconds": 0.6350912750000006
+            },
+            {
+              "seconds": 0.6936215150000038
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.6936215150000038
+        },
+        "pigz-4w-128k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.37974359500000077
+            },
+            {
+              "seconds": 0.35530910200000676
+            },
+            {
+              "seconds": 0.3556212390000013
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.3556212390000013
+        },
+        "pigz-4w-1024k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.36110333599999933
+            },
+            {
+              "seconds": 0.3723687289999944
+            },
+            {
+              "seconds": 0.3485333019999999
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.36110333599999933
+        },
+        "pigz-8w-128k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.20865747099999865
+            },
+            {
+              "seconds": 0.21044501799999438
+            },
+            {
+              "seconds": 0.20599187200000557
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.20865747099999865
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.22392945100000006
+            },
+            {
+              "seconds": 0.21924550600000003
+            },
+            {
+              "seconds": 0.2114644980000051
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.21924550600000003
+        }
+      }
+    }
+  },
+  "memory_scaling": {}
+}

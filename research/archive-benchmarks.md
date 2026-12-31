@@ -1,0 +1,94 @@
+# Directory archive benchmarks
+
+The archive commands use standard containers over existing codecs. These measurements test the file workflow around them, including input traversal, tar or ZIP framing, and writing a newly extracted directory. The comparison uses Crimpbit source commit `f98a466`, built in release mode with Rust 1.101.0, and the operating system's libarchive `bsdtar`.
+
+## Method
+
+- The mixed-content tree contains five Silesia files drawn from text, XML, an executable distribution, office data, and medical imagery. The small-file tree divides the HDFS and Spark Loghub samples into four-line chunks. The first tree emphasizes codec work and the second emphasizes per-entry I/O and compression history. Use the [corpus download record](experiments.md#scope-and-reproducibility) for the data sources.
+- The harness runs one warmup and three retained trials for each tool, format, and workload. A fixed seed shuffles the order within each round. It records file-to-file wall-clock time, archive size, and each command's peak working set or maximum resident set size. It verifies the restored file names, directory names, and SHA-256 content hashes for every sample. The warmup additionally extracts each tool's output with the other tool.
+- The settings are gzip 6, Zstandard 3, LZ4 fast level 1, XZ 6, and Deflate ZIP 6. Libarchive writes PAX tar and Crimpbit writes GNU tar. Paths, metadata records, block settings, and enumeration order can differ. Timing includes the product's usual output handling. The libarchive extraction target is created before timing, while Crimpbit's time includes staging and exclusive directory publication.
+- The Windows run uses an Intel Core i7-11700K, Windows 11 build 26300, and inbox libarchive 3.8.9. Ubuntu 24.04.5 runs under WSL2 on the same machine, with source and working files on the guest ext4 filesystem, libarchive 3.7.2, and Linux kernel 6.6.87.2. Windows working set and Linux maximum RSS are recorded within each platform. The two environments use different filesystem and library builds.
+- The Windows inbox libarchive delegates LZ4 to an external executable. Its pack invocation stalled with upstream LZ4 1.12.0, so the inbox-tool timing series omits LZ4. A separate Windows trial used MSYS2's native UCRT libarchive 3.8.12 package with LZ4 1.12.0 linked and measured both trees. [MSYS2 libarchive package](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-libarchive)
+
+```sh
+cargo build --release --locked
+python research/experiments/archive_benchmark.py --crimpbit path/to/crimpbit \
+  --bsdtar path/to/bsdtar --silesia path/to/silesia --loghub path/to/loghub \
+  --output path/to/archive-results.json
+```
+
+The harness defaults to five formats on Windows and six elsewhere. Use `--formats` to select a subset that your libarchive build supports. Select `--reference-tar-format gnutar` to compare GNU tar headers on both sides.
+
+## Results
+
+Pairs are Crimpbit / bsdtar. The mixed-content tree contains 81,384,638 bytes in 5 files and 5 directories. The small-log tree contains 484,116 bytes in 1,000 files and 18 directories. The raw data include the source-tree digest, binary fingerprint, tool versions, and all retained samples.
+
+### Windows
+
+| Workload | Format | Output bytes | Pack ms | Extract ms | Peak pack MiB | Peak extract MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| mixed-content | Tar | 81,391,616 / 81,403,392 | 170 / 122 | 171 / 95 | 5.7 / 6.5 | 5.8 / 6.6 |
+| mixed-content | Tar+gzip | 32,821,848 / 32,782,792 | 3,169 / 2,199 | 425 / 209 | 5.9 / 6.7 | 5.9 / 6.6 |
+| mixed-content | Tar+Zstd | 31,917,942 / 31,916,861 | 556 / 481 | 298 / 191 | 8.8 / 9.9 | 7.8 / 8.6 |
+| mixed-content | Tar+XZ | 23,706,052 / 23,699,660 | 25,553 / 24,203 | 1,051 / 991 | 98.4 / 99.5 | 13.4 / 14.1 |
+| mixed-content | ZIP | 32,822,501 / 32,779,924 | 2,596 / 2,545 | 337 / 217 | 6.0 / 6.7 | 6.0 / 6.7 |
+| small-log-files | Tar | 1,288,192 / 2,332,160 | 137 / 214 | 653 / 501 | 5.7 / 6.5 | 5.8 / 6.6 |
+| small-log-files | Tar+gzip | 90,279 / 113,430 | 147 / 238 | 700 / 503 | 5.9 / 6.5 | 5.9 / 6.6 |
+| small-log-files | Tar+Zstd | 87,431 / 101,536 | 133 / 209 | 660 / 508 | 7.5 / 9.1 | 6.7 / 8.4 |
+| small-log-files | Tar+XZ | 68,364 / 80,380 | 274 / 496 | 631 / 516 | 25.9 / 35.7 | 6.6 / 8.4 |
+| small-log-files | ZIP | 364,854 / 425,735 | 152 / 299 | 656 / 514 | 6.2 / 6.6 | 6.0 / 6.7 |
+
+Windows Crimpbit packing was 36–49% faster on the small-log tree at the displayed defaults. Libarchive extracted both trees faster in every measured Windows comparison. On mixed content it also packed faster across these formats. Crimpbit used a lower peak working set in every measured Windows pair. These times describe the whole command paths, which have different extraction and metadata policies. [Windows raw measurements](experiments/archive-windows.json)
+
+The raw small-log tar archives differ by about 1 MiB. A structural probe showed that Windows libarchive emitted a PAX header with access, change, and modification timestamps for both a sample root and file. Crimpbit used GNU tar headers, and libarchive's GNU tar writer emitted no PAX timestamp headers. ZIP also had metadata differences. Python reported 24 more extra-field bytes in the libarchive ZIP central-directory entry for the same sample file. That entry included Unix owner and extended timestamp records. Archive size reflects these decisions alongside codec settings.
+
+### Windows control with GNU tar on both sides
+
+The control ran the same small-log tree and changed libarchive's container writer from PAX to GNU tar. Reproduce it by adding `--reference-tar-format gnutar --workloads small-log-files --formats tar gzip zstd xz`.
+
+| Workload | Format | Output bytes | Pack ms | Extract ms | Peak pack MiB | Peak extract MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| small-log-files | Tar | 1,288,192 / 1,288,704 | 132 / 214 | 633 / 505 | 5.8 / 6.5 | 5.8 / 6.6 |
+| small-log-files | Tar+gzip | 90,271 / 92,573 | 143 / 228 | 612 / 507 | 5.9 / 6.5 | 5.9 / 6.6 |
+| small-log-files | Tar+Zstd | 87,374 / 88,256 | 133 / 212 | 652 / 515 | 7.6 / 8.1 | 6.7 / 7.5 |
+| small-log-files | Tar+XZ | 68,320 / 68,648 | 281 / 439 | 643 / 541 | 25.9 / 26.5 | 6.6 / 7.4 |
+
+Raw tar size differed by one 512-byte header in this control. The gzip size gap fell from about 20% to about 2.5%. Crimpbit still packed these four cases 36–38% faster and libarchive still extracted each faster. The timestamp metadata explains much of the original size difference, while the small-tree packing time advantage persisted with both writers using GNU tar. Exact byte totals can vary with source timestamps and access order. [Windows GNU tar control samples](experiments/archive-windows-gnu-control.json)
+
+### Windows LZ4 with a linked libarchive build
+
+| Workload | Format | Output bytes | Pack ms | Extract ms | Peak pack MiB | Peak extract MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| mixed-content | Tar+LZ4 | 46,821,936 / 46,677,130 | 177 / 217 | 201 / 110 | 5.9 / 20.7 | 6.0 / 16.5 |
+| small-log-files | Tar+LZ4 | 147,649 / 183,973 | 123 / 270 | 590 / 548 | 6.0 / 10.7 | 5.8 / 10.9 |
+
+Crimpbit packed the mixed-content tree in 177 ms with a 5.9 MiB peak working set. The linked libarchive build took 217 ms and 20.7 MiB. Its extraction was faster on both trees. The libarchive and Crimpbit packers use different LZ4 frame and block settings, so these are comparisons of the archive tools as configured. [Windows LZ4 raw measurements](experiments/archive-windows-lz4.json)
+
+
+### Ubuntu under WSL2
+
+| Workload | Format | Output bytes | Pack ms | Extract ms | Peak pack MiB | Peak extract MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| mixed-content | Tar | 81,391,616 / 81,403,392 | 35 / 35 | 39 / 32 | 3.1 / 6.5 | 3.4 / 6.5 |
+| mixed-content | Tar+gzip | 32,824,785 / 32,794,951 | 2,489 / 2,114 | 210 / 236 | 3.6 / 6.9 | 3.5 / 6.8 |
+| mixed-content | Tar+Zstd | 31,912,269 / 32,057,997 | 331 / 335 | 106 / 87 | 6.9 / 9.8 | 6.0 / 9.0 |
+| mixed-content | Tar+LZ4 | 46,819,942 / 46,838,063 | 144 / 144 | 79 / 75 | 4.1 / 15.8 | 4.0 / 14.0 |
+| mixed-content | Tar+XZ | 23,703,800 / 23,691,632 | 20,393 / 22,954 | 657 / 1,017 | 96.5 / 99.4 | 11.5 / 14.4 |
+| mixed-content | ZIP | 32,822,501 / 32,792,928 | 2,443 / 2,125 | 205 / 238 | 3.8 / 6.5 | 3.4 / 6.5 |
+| small-log-files | Tar | 1,288,192 / 2,332,160 | 7 / 16 | 19 / 25 | 3.2 / 6.6 | 3.4 / 6.5 |
+| small-log-files | Tar+gzip | 92,985 / 116,334 | 15 / 24 | 19 / 25 | 3.6 / 6.9 | 3.5 / 6.8 |
+| small-log-files | Tar+Zstd | 92,376 / 105,758 | 9 / 28 | 21 / 24 | 5.5 / 9.4 | 4.9 / 8.9 |
+| small-log-files | Tar+LZ4 | 154,822 / 184,851 | 12 / 24 | 21 / 28 | 3.8 / 8.4 | 3.9 / 8.6 |
+| small-log-files | Tar+XZ | 70,392 / 80,360 | 153 / 241 | 30 / 31 | 23.9 / 35.6 | 4.6 / 8.6 |
+| small-log-files | ZIP | 364,854 / 433,887 | 23 / 23 | 28 / 33 | 4.1 / 6.6 | 3.5 / 6.5 |
+
+The source-tree digests matched Windows for both workloads. On mixed content, tar+LZ4 packed in 144 ms in both tools at the displayed precision. Crimpbit used 4.1 MiB peak RSS for the pack, versus libarchive's 15.8 MiB. Libarchive unpacked that archive in 75 ms and Crimpbit in 79 ms. Mixed-content extraction was faster in Crimpbit for gzip, XZ, and ZIP. Crimpbit extracted every small-log archive faster in this environment. [Linux under WSL2 raw measurements](experiments/archive-linux-wsl.json)
+
+## Practical choices
+
+- **Fast packing with limited process memory.** Tar+LZ4 was the quickest compressed Crimpbit format for the mixed-content tree in the Linux run. Tar+Zstd reduced that archive by roughly one-third at about 2.3 times the pack time. The Windows and WSL2 comparisons both showed lower Crimpbit peak process memory for each measured pair. Mixed-content tar+LZ4 peak pack memory was roughly one-quarter to one-third of the reference on both platforms.
+- **Small artifacts for distribution.** On mixed content, tar+XZ saved roughly 26% over tar+Zstd on both platforms. Crimpbit spent 20–26 seconds packing XZ and 0.33–0.56 seconds packing Zstd, with XZ peak pack memory near 97–98 MiB. This sets a concrete speed and resource cost for choosing the smaller artifact.
+- **Groups of short, similar files.** On Windows, Crimpbit tar+gzip produced 90,279 bytes from the log tree and Deflate ZIP produced 364,854 bytes. Both used level 6 Deflate. Tar puts the file data into a single compression stream, while ZIP starts per-entry compression separately and records per-entry metadata. Choose ZIP where individual file indexing or existing ZIP tools matter.
+- **Bounded extraction and publication.** One command family applies portable path validation, a decoded-byte budget, and no-clobber directory publication to all supported archives. The compatibility checks and the competing-extraction test establish those behaviors separately from throughput. [Archive validation](archive-design.md)
+
+The measurements cover two workloads on one machine. Native macOS compatibility and performance for this revision remain open.

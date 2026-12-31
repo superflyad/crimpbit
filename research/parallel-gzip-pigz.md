@@ -68,6 +68,18 @@ Both tools show roughly constant process memory in this comparison. The prototyp
 - A sparse input containing 4 GiB of zeros followed by the 18 ASCII bytes `Crimpbit rollover!` produced a 4,243,501-byte gzip member. GNU gzip and pigz accepted the member. Python verified the decoded zeros and marker, and the trailer contained ISIZE 18. This exercises the required modulus past 4 GiB without allocating a file-sized application buffer.
 - The checked-in tests cover an empty member, sizes on both sides of a chunk boundary, preservation of cross-chunk history, and shutdown after a simulated write failure. The Windows run passed the parallel worker test and all five CLI tests. [Compatibility tests](../tests/cli.rs), [worker failure test](../src/parallel.rs)
 
+## Native Linux reference on the Mozilla file
+
+Ubuntu 24.04.5 under WSL2 supplied native pigz 2.8 and GNU gzip 1.12. Crimpbit was built from `f98a466`. The experiment used the 51,220,480-byte Silesia Mozilla file and retained three runs per setting after a warmup. Every sample decoded to the source hash. The warmup validated Crimpbit output with pigz and GNU gzip and validated pigz output with Crimpbit. [Native Linux sample results](experiments/pigz-linux-wsl-mozilla.json)
+
+| Workers and block size | Crimpbit median | pigz median | Crimpbit bytes | pigz bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 4 and 128 KiB | 177 ms | 356 ms | 19,407,878 | 19,073,672 |
+| 8 and 128 KiB | 110 ms | 209 ms | 19,407,874 | 19,073,672 |
+| 8 and 1 MiB | 99 ms | 219 ms | 19,421,395 | 19,083,743 |
+
+The 8-worker, 1 MiB configuration cut the elapsed time by about 55% and produced a 1.77% larger gzip stream. Crimpbit's serial encoder took 1.55 seconds and produced 19,179,185 bytes. This native-tool sample establishes a throughput and size trade-off on one file. The Windows run remains the source of the memory-scaling measurements.
+
 ## What this supports
 
 The prototype meets the bounded-buffer design and emitted standard gzip across the tested readers, settings, and file sizes. On this Windows machine it ran faster than the Cygwin pigz setup at the matched settings shown above. The results compare complete tools with different compression backends, file publication paths, and runtime layers. They do not establish which scheduling algorithm is faster in isolation or establish a native Linux or macOS performance ranking. Keep the mode opt-in while collecting matched native builds on other platforms and adding modern workloads, cold-cache runs, and small-file crossover measurements.

@@ -14,6 +14,8 @@ Tests check that verification is silent on success, a decoded-byte budget is enf
 
 All three configurations decoded 1,048,589 bytes at the exact budget and emitted 1,048,588 bytes before rejecting a budget one byte smaller. When the final archive byte was removed, each stdout decode emitted the full plaintext and still returned failure. The equivalent named-file decode left the destination absent and cleaned up its temporary file. Even receiving the expected byte count is insufficient evidence of a successful pipeline.
 
+The same harness passed all five profiles on Ubuntu 24.04.5 under WSL2 with native GNU gzip, Zstandard, LZ4, and XZ command-line tools. These profiles cover serial and parallel gzip alongside the three other codecs, plus exact limits, truncated pipes, and named output cleanup. [Linux under WSL2 outcomes](experiments/codec-pipelines-linux-wsl.json)
+
 ### Reproduce
 
 Use Python, GNU gzip, and the [upstream Zstandard CLI](https://github.com/meta/zstd/releases/tag/v1.6.0).

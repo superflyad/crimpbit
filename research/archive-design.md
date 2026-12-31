@@ -17,16 +17,16 @@ Format detection belongs to the compressed stream. The archive layer owns entry 
 - Pack archives with names relative to the source root. Exclude the output and any temporary output from the walk. Decide how each input type is represented. Start with regular files and directories.
 - Validate entry paths before writing. Interpret archive paths component by component and reject entries that can escape the staging directory or resolve to filesystem devices. Keep links and special files out of the first extraction contract. Detect file and directory conflicts through exclusive creation inside the stage.
 - Put a private staging directory beside the final destination so publication need not cross filesystems. Use a rename that fails atomically when the destination already exists. The current stable Rust toolchain has no stable directory no-replace API. The `renamore` wrapper exposes the required operation on Linux, macOS, and Windows. Test directory moves and collisions before adopting it. [Rust API status](https://doc.rust-lang.org/std/fs/fn.rename_noreplace.html), [renamore platform behavior](https://docs.rs/renamore/0.3.2/renamore/fn.rename_exclusive.html)
-- Count decoded archive bytes against the selected budget, including headers and padding. Finish reading the compression stream after parsing the tar end marker so checksum or frame errors can prevent publication. Report the practical disk requirements of a staged extraction separately from the codec's memory use.
+- Count decoded archive bytes against the selected budget, including headers and padding. Finish reading the compression stream after parsing the tar end marker so checksum or frame errors can prevent publication. Staged extraction needs space for the complete restored tree next to the destination. Its final exclusive rename publishes that tree without copying its file data again.
 
-A local Windows probe of `renamore 0.3.2` moved a staged tree with a nested file into a new destination. An attempted move onto an existing directory returned `AlreadyExists` and preserved both trees. The next check belongs in the archive integration tests on each supported platform.
+The archive integration tests passed on Windows and on ext4 in Ubuntu under WSL2. An attempted publish to an existing directory preserved it. Concurrent attempts to publish to the same destination left a complete tree from one caller.
 
-## Evidence to collect
+## Evidence and remaining checks
 
-1. Cross-test archive contents and names in both directions with independent tar tools. Include files, empty directories, UTF-8 names, large entries, and nested trees.
-2. Test path and type validation, duplicate destinations, write failures, late corruption, and exact decoded-byte limits. Check that existing destinations and files outside the staging tree are preserved.
-3. Test no-clobber directory publication on each supported platform. Measure archive size, pack and extract time, and resource use for representative directory workloads.
-4. Compare ZIP against established ZIP tools on the same cases. Its existing central directory and per-entry checksums need their own validation, along with a decision about seekable input.
+1. The archive harness checks both directions against independent tar and ZIP readers, with UTF-8 names, long nested paths, an empty file, and empty directories.
+2. The CLI suite exercises malformed paths, unsupported types, conflicting entries, truncated streams, CRC corruption, exact output budgets, and two competing extractions.
+3. Windows and Ubuntu under WSL2 passed the current CLI suite and cross-tool checks. Native macOS validation remains open.
+4. The benchmark compares archive size, pack and extract time, and process memory on two directory workloads. It verifies file contents and directory structure after each extraction. [Archive measurements](archive-benchmarks.md)
 
 The intended advantage is consistent handling across codecs and archives. A script should be able to set an extraction budget and rely on the same destination policy regardless of format.
 
