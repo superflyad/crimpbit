@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/superflyad/crimpbit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/superflyad/crimpbit/actions/workflows/ci.yml)
 
-Crimpbit is a Rust CLI for streaming gzip compression and decompression, with experimental bounded-memory parallel compression.
+Crimpbit is an open-source project building one compression CLI for Windows, macOS, and Linux. The goal is to support multiple standard formats through consistent commands for everyday files, automation, and larger workloads.
+
+The current build supports standard gzip compression and decompression, with streaming I/O and experimental bounded-memory parallel gzip. The [roadmap](ROADMAP.md) covers additional formats, pipeline support, and archives.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
@@ -14,7 +16,7 @@ Install Crimpbit from GitHub with a recent stable Rust toolchain.
 cargo install --locked --git https://github.com/superflyad/crimpbit.git
 ```
 
-Compress a file, then restore it to a new path.
+Compress a file as gzip, then restore it to a new path.
 
 ```sh
 crimpbit compress example.txt
