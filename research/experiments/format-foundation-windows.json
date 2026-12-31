@@ -1,0 +1,499 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.14.4",
+    "crimpbit_version": "crimpbit 0.1.0",
+    "crimpbit_sha256": "9814261fda0a3914ab9cd9b5e9050275e1499b64cc5bb2bff90683fb8c3e3539",
+    "gnu_gzip_version": "gzip 1.14",
+    "zstd_version": "*** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***"
+  },
+  "repeats": 5,
+  "datasets": {
+    "mozilla": {
+      "input_bytes": 51220480,
+      "sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+      "profiles": {
+        "crimpbit-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 1.621642000041902,
+              "decode_seconds": 0.20384830003604293
+            },
+            {
+              "encode_seconds": 1.6014968000818044,
+              "decode_seconds": 0.20213250000961125
+            },
+            {
+              "encode_seconds": 1.6017740000970662,
+              "decode_seconds": 0.21169769996777177
+            },
+            {
+              "encode_seconds": 1.808372699888423,
+              "decode_seconds": 0.19969279994256794
+            },
+            {
+              "encode_seconds": 1.7027783999219537,
+              "decode_seconds": 0.20100150001235306
+            }
+          ],
+          "compressed_bytes": 19179185,
+          "independent_reader": "gnu-gzip",
+          "median_encode_seconds": 1.621642000041902,
+          "median_decode_seconds": 0.20213250000961125
+        },
+        "gnu-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 1.3965730001218617,
+              "decode_seconds": 0.25030519999563694
+            },
+            {
+              "encode_seconds": 1.4272930999286473,
+              "decode_seconds": 0.24255899991840124
+            },
+            {
+              "encode_seconds": 1.4280292999465019,
+              "decode_seconds": 0.25061390013433993
+            },
+            {
+              "encode_seconds": 1.434758400078863,
+              "decode_seconds": 0.24204429984092712
+            },
+            {
+              "encode_seconds": 1.4410962001420557,
+              "decode_seconds": 0.28543969988822937
+            }
+          ],
+          "compressed_bytes": 19048737,
+          "independent_reader": "crimpbit-gzip",
+          "median_encode_seconds": 1.4280292999465019,
+          "median_decode_seconds": 0.25030519999563694
+        },
+        "crimpbit-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.22513390006497502,
+              "decode_seconds": 0.12174359988421202
+            },
+            {
+              "encode_seconds": 0.2528427999932319,
+              "decode_seconds": 0.12281710002571344
+            },
+            {
+              "encode_seconds": 0.22624019999057055,
+              "decode_seconds": 0.1278357000555843
+            },
+            {
+              "encode_seconds": 0.22441360005177557,
+              "decode_seconds": 0.12965609994716942
+            },
+            {
+              "encode_seconds": 0.22574499994516373,
+              "decode_seconds": 0.12252530013211071
+            }
+          ],
+          "compressed_bytes": 18387142,
+          "independent_reader": "upstream-zstd",
+          "median_encode_seconds": 0.22574499994516373,
+          "median_decode_seconds": 0.12281710002571344
+        },
+        "upstream-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.19273580005392432,
+              "decode_seconds": 0.08603190002031624
+            },
+            {
+              "encode_seconds": 0.20267320005223155,
+              "decode_seconds": 0.06978909997269511
+            },
+            {
+              "encode_seconds": 0.26311359996907413,
+              "decode_seconds": 0.07526089996099472
+            },
+            {
+              "encode_seconds": 0.1958165999967605,
+              "decode_seconds": 0.07803629990667105
+            },
+            {
+              "encode_seconds": 0.26983130001462996,
+              "decode_seconds": 0.06714679999276996
+            }
+          ],
+          "compressed_bytes": 18387142,
+          "independent_reader": "crimpbit-zstd",
+          "median_encode_seconds": 0.20267320005223155,
+          "median_decode_seconds": 0.07526089996099472
+        }
+      }
+    },
+    "dickens": {
+      "input_bytes": 10192446,
+      "sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "profiles": {
+        "crimpbit-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.4159033999312669,
+              "decode_seconds": 0.058429600205272436
+            },
+            {
+              "encode_seconds": 0.41459419997408986,
+              "decode_seconds": 0.06586030009202659
+            },
+            {
+              "encode_seconds": 0.41233800002373755,
+              "decode_seconds": 0.06174529995769262
+            },
+            {
+              "encode_seconds": 0.4222281000111252,
+              "decode_seconds": 0.06108930008485913
+            },
+            {
+              "encode_seconds": 0.42704420001246035,
+              "decode_seconds": 0.06549299997277558
+            }
+          ],
+          "compressed_bytes": 3872892,
+          "independent_reader": "gnu-gzip",
+          "median_encode_seconds": 0.4159033999312669,
+          "median_decode_seconds": 0.06174529995769262
+        },
+        "gnu-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.43907409999519587,
+              "decode_seconds": 0.08515399997122586
+            },
+            {
+              "encode_seconds": 0.44874490005895495,
+              "decode_seconds": 0.07980700000189245
+            },
+            {
+              "encode_seconds": 0.4340626001358032,
+              "decode_seconds": 0.10032949992455542
+            },
+            {
+              "encode_seconds": 0.44735599984414876,
+              "decode_seconds": 0.08063840004615486
+            },
+            {
+              "encode_seconds": 0.4353048000484705,
+              "decode_seconds": 0.0808151001110673
+            }
+          ],
+          "compressed_bytes": 3868770,
+          "independent_reader": "crimpbit-gzip",
+          "median_encode_seconds": 0.43907409999519587,
+          "median_decode_seconds": 0.0808151001110673
+        },
+        "crimpbit-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.07563040009699762,
+              "decode_seconds": 0.03548559988848865
+            },
+            {
+              "encode_seconds": 0.07267770008184016,
+              "decode_seconds": 0.03745780000463128
+            },
+            {
+              "encode_seconds": 0.07482270011678338,
+              "decode_seconds": 0.04116429993882775
+            },
+            {
+              "encode_seconds": 0.07536850008182228,
+              "decode_seconds": 0.04177040001377463
+            },
+            {
+              "encode_seconds": 0.08314700005576015,
+              "decode_seconds": 0.042089799884706736
+            }
+          ],
+          "compressed_bytes": 3675832,
+          "independent_reader": "upstream-zstd",
+          "median_encode_seconds": 0.07536850008182228,
+          "median_decode_seconds": 0.04116429993882775
+        },
+        "upstream-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.06616079993546009,
+              "decode_seconds": 0.03064570017158985
+            },
+            {
+              "encode_seconds": 0.06630559987388551,
+              "decode_seconds": 0.034421600168570876
+            },
+            {
+              "encode_seconds": 0.07061380008235574,
+              "decode_seconds": 0.034803699934855103
+            },
+            {
+              "encode_seconds": 0.07467919983901083,
+              "decode_seconds": 0.030497899977490306
+            },
+            {
+              "encode_seconds": 0.0758485000114888,
+              "decode_seconds": 0.03933889977633953
+            }
+          ],
+          "compressed_bytes": 3675832,
+          "independent_reader": "crimpbit-zstd",
+          "median_encode_seconds": 0.07061380008235574,
+          "median_decode_seconds": 0.034421600168570876
+        }
+      }
+    },
+    "xml": {
+      "input_bytes": 5345280,
+      "sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+      "profiles": {
+        "crimpbit-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.09371710009872913,
+              "decode_seconds": 0.03143079997971654
+            },
+            {
+              "encode_seconds": 0.09436960006132722,
+              "decode_seconds": 0.03520849999040365
+            },
+            {
+              "encode_seconds": 0.0978724998421967,
+              "decode_seconds": 0.032550400123000145
+            },
+            {
+              "encode_seconds": 0.10182740003801882,
+              "decode_seconds": 0.028009100118651986
+            },
+            {
+              "encode_seconds": 0.10482860007323325,
+              "decode_seconds": 0.03131420002318919
+            }
+          ],
+          "compressed_bytes": 676297,
+          "independent_reader": "gnu-gzip",
+          "median_encode_seconds": 0.0978724998421967,
+          "median_decode_seconds": 0.03143079997971654
+        },
+        "gnu-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.08710059989243746,
+              "decode_seconds": 0.04491030005738139
+            },
+            {
+              "encode_seconds": 0.09558940003626049,
+              "decode_seconds": 0.04945699987001717
+            },
+            {
+              "encode_seconds": 0.105805299943313,
+              "decode_seconds": 0.042632299941033125
+            },
+            {
+              "encode_seconds": 0.08945700014010072,
+              "decode_seconds": 0.04696389986202121
+            },
+            {
+              "encode_seconds": 0.08671780000440776,
+              "decode_seconds": 0.0429662000387907
+            }
+          ],
+          "compressed_bytes": 691988,
+          "independent_reader": "crimpbit-gzip",
+          "median_encode_seconds": 0.08945700014010072,
+          "median_decode_seconds": 0.04491030005738139
+        },
+        "crimpbit-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.034146000165492296,
+              "decode_seconds": 0.028306699823588133
+            },
+            {
+              "encode_seconds": 0.04004590003751218,
+              "decode_seconds": 0.024306299863383174
+            },
+            {
+              "encode_seconds": 0.028030100045725703,
+              "decode_seconds": 0.025270999874919653
+            },
+            {
+              "encode_seconds": 0.03074349998496473,
+              "decode_seconds": 0.024965599877759814
+            },
+            {
+              "encode_seconds": 0.02945709996856749,
+              "decode_seconds": 0.02790290000848472
+            }
+          ],
+          "compressed_bytes": 635904,
+          "independent_reader": "upstream-zstd",
+          "median_encode_seconds": 0.03074349998496473,
+          "median_decode_seconds": 0.025270999874919653
+        },
+        "upstream-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.033154399832710624,
+              "decode_seconds": 0.018482499988749623
+            },
+            {
+              "encode_seconds": 0.02804850018583238,
+              "decode_seconds": 0.02038499992340803
+            },
+            {
+              "encode_seconds": 0.030084399972110987,
+              "decode_seconds": 0.022374999942258
+            },
+            {
+              "encode_seconds": 0.02596680005080998,
+              "decode_seconds": 0.022006100043654442
+            },
+            {
+              "encode_seconds": 0.027968200156465173,
+              "decode_seconds": 0.021134299924597144
+            }
+          ],
+          "compressed_bytes": 635904,
+          "independent_reader": "crimpbit-zstd",
+          "median_encode_seconds": 0.02804850018583238,
+          "median_decode_seconds": 0.021134299924597144
+        }
+      }
+    },
+    "x-ray": {
+      "input_bytes": 8474240,
+      "sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+      "profiles": {
+        "crimpbit-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.2420212000142783,
+              "decode_seconds": 0.05774099985137582
+            },
+            {
+              "encode_seconds": 0.24142530001699924,
+              "decode_seconds": 0.06137189990840852
+            },
+            {
+              "encode_seconds": 0.243106700014323,
+              "decode_seconds": 0.05815699999220669
+            },
+            {
+              "encode_seconds": 0.23851529997773468,
+              "decode_seconds": 0.058060199953615665
+            },
+            {
+              "encode_seconds": 0.235153199872002,
+              "decode_seconds": 0.05554950004443526
+            }
+          ],
+          "compressed_bytes": 5997526,
+          "independent_reader": "gnu-gzip",
+          "median_encode_seconds": 0.24142530001699924,
+          "median_decode_seconds": 0.058060199953615665
+        },
+        "gnu-gzip": {
+          "samples": [
+            {
+              "encode_seconds": 0.25987889990210533,
+              "decode_seconds": 0.08823999995365739
+            },
+            {
+              "encode_seconds": 0.2621647999621928,
+              "decode_seconds": 0.08815450011752546
+            },
+            {
+              "encode_seconds": 0.25847229990176857,
+              "decode_seconds": 0.08900500019080937
+            },
+            {
+              "encode_seconds": 0.275906499940902,
+              "decode_seconds": 0.08300089999102056
+            },
+            {
+              "encode_seconds": 0.2558045999612659,
+              "decode_seconds": 0.0909128999337554
+            }
+          ],
+          "compressed_bytes": 6037788,
+          "independent_reader": "crimpbit-gzip",
+          "median_encode_seconds": 0.25987889990210533,
+          "median_decode_seconds": 0.08823999995365739
+        },
+        "crimpbit-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.08002919983118773,
+              "decode_seconds": 0.03754940000362694
+            },
+            {
+              "encode_seconds": 0.08342149993404746,
+              "decode_seconds": 0.040328700095415115
+            },
+            {
+              "encode_seconds": 0.08039649995043874,
+              "decode_seconds": 0.03715400001965463
+            },
+            {
+              "encode_seconds": 0.09415390016511083,
+              "decode_seconds": 0.041054700035601854
+            },
+            {
+              "encode_seconds": 0.08167220000177622,
+              "decode_seconds": 0.0410245000384748
+            }
+          ],
+          "compressed_bytes": 6084634,
+          "independent_reader": "upstream-zstd",
+          "median_encode_seconds": 0.08167220000177622,
+          "median_decode_seconds": 0.040328700095415115
+        },
+        "upstream-zstd": {
+          "samples": [
+            {
+              "encode_seconds": 0.0692453000228852,
+              "decode_seconds": 0.030906699830666184
+            },
+            {
+              "encode_seconds": 0.07439790014177561,
+              "decode_seconds": 0.027566999895498157
+            },
+            {
+              "encode_seconds": 0.06660420005209744,
+              "decode_seconds": 0.03187089995481074
+            },
+            {
+              "encode_seconds": 0.08094940008595586,
+              "decode_seconds": 0.029376399936154485
+            },
+            {
+              "encode_seconds": 0.07500559999607503,
+              "decode_seconds": 0.036093899980187416
+            }
+          ],
+          "compressed_bytes": 6084634,
+          "independent_reader": "crimpbit-zstd",
+          "median_encode_seconds": 0.07439790014177561,
+          "median_decode_seconds": 0.030906699830666184
+        }
+      }
+    }
+  },
+  "output_budget_workflow": {
+    "gzip": {
+      "decoded_bytes": 580000,
+      "accepted_at_limit": 580000,
+      "rejected_at_limit": 579999,
+      "destination_or_temporary_file_left_after_rejection": false
+    },
+    "zstd": {
+      "decoded_bytes": 580000,
+      "accepted_at_limit": 580000,
+      "rejected_at_limit": 579999,
+      "destination_or_temporary_file_left_after_rejection": false
+    }
+  }
+}

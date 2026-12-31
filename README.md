@@ -4,31 +4,32 @@
 
 Crimpbit is an open-source project building one compression CLI for Windows, macOS, and Linux. The goal is to support multiple standard formats through consistent commands for everyday files, automation, and larger workloads.
 
-The current build supports standard gzip compression and decompression, with streaming I/O and experimental bounded-memory parallel gzip. The [roadmap](ROADMAP.md) covers additional formats, pipeline support, and archives.
+The current build supports streaming gzip and Zstandard, with experimental bounded-memory parallel compression for gzip. The [roadmap](ROADMAP.md) covers additional formats, pipeline support, and archives.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
 ## Quick start
 
-Install Crimpbit from GitHub with a recent stable Rust toolchain.
+From a Crimpbit checkout, install with a recent stable Rust toolchain and a C compiler for the bundled Zstandard library.
 
 ```sh
-cargo install --locked --git https://github.com/superflyad/crimpbit.git
+cargo install --locked --path .
 ```
 
-Compress a file as gzip, then restore it to a new path.
+Compress a file using the default gzip format or select Zstandard. Decompression detects the format from the file header.
 
 ```sh
 crimpbit compress example.txt
-crimpbit decompress example.txt.gz --output restored.txt
+crimpbit compress example.txt --format zstd
+crimpbit decompress example.txt.zst --output restored.txt --max-output-bytes 10485760
 crimpbit --help
 ```
 
-By default, compression appends `.gz` and decompression removes it. Use `--output` (`-o`) to choose a destination or decompress a gzip file with a different extension. Set the compression level with `--level` (`-l`) from `0` to `9`. The default is `6`. Higher levels generally trade speed for a smaller file.
+Compression appends `.gz` or `.zst`. Decompression removes the matching extension. Use `--output` (`-o`) to choose a destination or to decompress a file with a different extension. Gzip accepts levels 0–9 and defaults to 6. Zstandard accepts levels 1–19 and defaults to 3.
 
-Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It makes a decompressed file available only after validating the gzip stream.
+Crimpbit streams data, keeps the input file, and refuses to overwrite an existing destination. It creates the final destination only after decoding succeeds, including any checksums in the stream. Use `--max-output-bytes` to enforce a decoded-byte budget for either format. Zstandard decoding supports frame windows up to 128 MiB.
 
-### Experimental parallel compression
+### Experimental parallel gzip
 
 ```sh
 crimpbit compress example.txt --threads 4 --block-size-kib 128 --output parallel.gz
@@ -50,7 +51,7 @@ cargo test --locked
 
 ## Research
 
-The [research notes](research/README.md) cover compression fundamentals and open-source implementations. The [pigz comparison](research/parallel-gzip-pigz.md) records compatibility, throughput, and memory results, with commands to reproduce them.
+The [research notes](research/README.md) cover compression fundamentals and open-source implementations. See the [gzip and Zstandard milestone](research/format-foundation.md) for the format comparison and bounded-output workflow, or the [pigz comparison](research/parallel-gzip-pigz.md) for parallel gzip throughput and memory results.
 
 ## License
 

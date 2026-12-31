@@ -11,6 +11,13 @@ const FIRST_MEMBER: &[u8] = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\x4b\xcb\x
 const SECOND_MEMBER: &[u8] = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff\x2b\x4e\x4d\xce\xcf\x4b\
     \x51\xc8\x4d\xcd\x4d\x4a\x2d\xe2\x02\x00\x36\x18\x4b\x0e\x0e\x00\x00\x00";
 
+// Independent Zstandard fixtures generated with Python's standard library and checksums enabled.
+const FIRST_FRAME: &[u8] =
+    b"\x28\xb5\x2f\xfd\x24\x11\x89\x00\x00first zstd frame\n\x91\x63\x4d\xb1";
+const SECOND_FRAME: &[u8] =
+    b"\x28\xb5\x2f\xfd\x24\x12\x91\x00\x00second zstd frame\n\xf9\xf6\xf8\xe7";
+const EMPTY_FRAME: &[u8] = b"\x28\xb5\x2f\xfd\x24\x00\x01\x00\x00\x99\xe9\xd8\x51";
+
 fn run(directory: &Path, arguments: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_crimpbit"))
         .current_dir(directory)
@@ -67,6 +74,133 @@ fn decompresses_multiple_members_from_another_gzip_tool() {
     assert_eq!(
         fs::read(directory.join("combined")).unwrap(),
         b"first member\nsecond member\n"
+    );
+}
+
+#[test]
+fn zstandard_round_trip_uses_a_checksummed_frame_and_guesses_the_format_from_bytes() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let original = b"compressed by Crimpbit\n".repeat(32_768);
+    fs::write(directory.join("source"), &original).unwrap();
+    assert_success(run(directory, &["compress", "source", "--format", "zstd"]));
+
+    let encoded = fs::read(directory.join("source.zst")).unwrap();
+    assert_eq!(&encoded[..4], b"\x28\xb5\x2f\xfd");
+    assert_ne!(encoded[4] & 4, 0, "expected a Zstandard frame checksum");
+    fs::rename(
+        directory.join("source.zst"),
+        directory.join("misleading.gz"),
+    )
+    .unwrap();
+    let missing_destination = run(directory, &["decompress", "misleading.gz"]);
+    assert!(!missing_destination.status.success());
+    assert!(String::from_utf8_lossy(&missing_destination.stderr).contains(".zst extension"));
+    assert_success(run(
+        directory,
+        &["decompress", "misleading.gz", "-o", "restored"],
+    ));
+    assert_eq!(fs::read(directory.join("restored")).unwrap(), original);
+}
+
+#[test]
+fn supports_concatenated_zstandard_frames_with_skippable_metadata() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    let metadata = b"\x50\x2a\x4d\x18\x03\x00\x00\x00tag";
+    let frames = [metadata, FIRST_FRAME, metadata, SECOND_FRAME].concat();
+    fs::write(directory.join("combined.ZST"), &frames).unwrap();
+    assert_success(run(directory, &["decompress", "combined.ZST"]));
+    let original = b"first zstd frame\nsecond zstd frame\n";
+    assert_eq!(fs::read(directory.join("combined")).unwrap(), original);
+
+    let limit = original.len().saturating_sub(1).to_string();
+    let overflow = run(
+        directory,
+        &[
+            "decompress",
+            "combined.ZST",
+            "-o",
+            "limited",
+            "--max-output-bytes",
+            &limit,
+        ],
+    );
+    assert!(!overflow.status.success());
+    assert!(String::from_utf8_lossy(&overflow.stderr).contains("decompressed output exceeds"));
+    assert!(!directory.join("limited").exists());
+}
+
+#[test]
+fn decoded_byte_limit_is_exact_and_still_checks_integrity_in_both_formats() {
+    for (filename, encoded, expected) in [
+        ("source.gz", FIRST_MEMBER, b"first member\n".as_slice()),
+        ("source.zst", FIRST_FRAME, b"first zstd frame\n".as_slice()),
+        ("empty.zst", EMPTY_FRAME, b"".as_slice()),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let directory = temp.path();
+        fs::write(directory.join(filename), encoded).unwrap();
+        let limit = expected.len().to_string();
+        assert_success(run(
+            directory,
+            &[
+                "decompress",
+                filename,
+                "-o",
+                "exact",
+                "--max-output-bytes",
+                &limit,
+            ],
+        ));
+        assert_eq!(fs::read(directory.join("exact")).unwrap(), expected);
+
+        let mut corrupt = encoded.to_vec();
+        let checksum_byte = if filename.ends_with(".gz") { 8 } else { 1 };
+        let position = corrupt.len() - checksum_byte;
+        corrupt[position] ^= 1;
+        fs::write(directory.join(filename), corrupt).unwrap();
+        let failure = run(
+            directory,
+            &[
+                "decompress",
+                filename,
+                "-o",
+                "corrupt",
+                "--max-output-bytes",
+                &limit,
+            ],
+        );
+        assert!(!failure.status.success());
+        assert!(!directory.join("corrupt").exists());
+        assert_eq!(fs::read_dir(directory).unwrap().count(), 2);
+    }
+}
+
+#[test]
+fn rejects_zstandard_windows_above_the_decoder_limit() {
+    let temp = tempfile::tempdir().unwrap();
+    let directory = temp.path();
+    // An empty final block in a frame that advertises a 256 MiB window.
+    let frame = b"\x28\xb5\x2f\xfd\x00\x90\x01\x00\x00";
+    fs::write(directory.join("wide.zst"), frame).unwrap();
+
+    let output = run(directory, &["decompress", "wide.zst"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("too much memory"));
+    assert_eq!(fs::read_dir(directory).unwrap().count(), 1);
+}
+
+#[test]
+fn rejects_gzip_only_worker_settings_for_zstandard() {
+    let directory = tempfile::tempdir().unwrap();
+    let output = run(
+        directory.path(),
+        &["compress", "missing", "--format", "zstd", "--threads", "2"],
+    );
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("--threads is available only with gzip")
     );
 }
 

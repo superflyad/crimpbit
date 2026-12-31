@@ -2,11 +2,11 @@
 name = "crimpbit"
 version = "0.1.0"
 edition = "2024"
-description = "A cross-platform file compression CLI with streaming gzip support"
+description = "A cross-platform file compression CLI with streaming gzip and Zstandard support"
 repository = "https://github.com/superflyad/crimpbit"
 license = "MIT"
 readme = "README.md"
-keywords = ["gzip", "compression", "cli"]
+keywords = ["gzip", "zstd", "compression", "cli"]
 categories = ["command-line-utilities", "compression"]
 
 [dependencies]
@@ -16,3 +16,4 @@ crc32fast = "1"
 flate2 = "1"
 tempfile = "3"
 zlib-rs = { version = "0.6.10", default-features = false, features = ["std"] }
+zstd = { version = "0.14.6", default-features = false }

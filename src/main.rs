@@ -1,14 +1,14 @@
 use std::fs::File;
-use std::io::{self, BufReader, BufWriter, Write};
+use std::io::{BufReader, BufWriter, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
-use flate2::Compression;
-use flate2::bufread::MultiGzDecoder;
-use flate2::write::GzEncoder;
 use tempfile::NamedTempFile;
 
+use crate::codec::Format;
+
+mod codec;
 mod parallel;
 
 #[derive(Parser)]
@@ -20,16 +20,19 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Compress a file to gzip format.
+    /// Compress a file to gzip or Zstandard.
     Compress {
         /// File to compress.
         input: PathBuf,
-        /// Destination path. Defaults to the input path with .gz appended.
+        /// Destination path. Defaults to the input path with the format extension appended.
         #[arg(short, long)]
         output: Option<PathBuf>,
-        /// Compression level from 0 (store) to 9 (highest effort).
-        #[arg(short, long, default_value_t = 6, value_parser = clap::value_parser!(u32).range(0..=9))]
-        level: u32,
+        /// Output format.
+        #[arg(long, value_enum, default_value = "gzip")]
+        format: Format,
+        /// Compression level. Gzip 0–9 (default 6), Zstandard 1–19 (default 3).
+        #[arg(short, long)]
+        level: Option<u32>,
         /// Enable experimental parallel gzip with this many workers.
         #[arg(short = 'p', long, value_parser = clap::value_parser!(u16).range(1..=32))]
         threads: Option<u16>,
@@ -37,13 +40,16 @@ enum Command {
         #[arg(long, requires = "threads", value_parser = clap::value_parser!(u16).range(32..=4096))]
         block_size_kib: Option<u16>,
     },
-    /// Decompress a gzip file.
+    /// Decompress a gzip or Zstandard file, detected by its header.
     Decompress {
-        /// Gzip file to decompress.
+        /// File to decompress.
         input: PathBuf,
-        /// Destination path. Defaults to the input path with .gz removed.
+        /// Destination path. Defaults to the input path with its matching extension removed.
         #[arg(short, long)]
         output: Option<PathBuf>,
+        /// Fail if decoding would exceed this many bytes. Zero allows an empty output.
+        #[arg(long)]
+        max_output_bytes: Option<u64>,
     },
 }
 
@@ -52,61 +58,86 @@ fn main() -> Result<()> {
         Command::Compress {
             input,
             output,
+            format,
             level,
             threads,
             block_size_kib,
         } => {
+            let level = format.compression_level(level)?;
+            ensure!(
+                threads.is_none() || format == Format::Gzip,
+                "--threads is available only with gzip"
+            );
             let output = output.unwrap_or_else(|| {
                 let mut name = input.as_os_str().to_os_string();
-                name.push(".gz");
+                name.push(".");
+                name.push(format.extension());
                 PathBuf::from(name)
             });
 
-            write_output(&input, &output, |mut input, output| {
+            let source = open_input(&input)?;
+            write_output(&input, &output, |output| {
                 if let Some(threads) = threads {
                     let block_size = usize::from(block_size_kib.unwrap_or(128)) * 1024;
                     return parallel::compress(
-                        input,
+                        source,
                         output,
                         level,
                         usize::from(threads),
                         block_size,
                     );
                 }
-                let mut encoder = GzEncoder::new(output, Compression::new(level));
-                io::copy(&mut input, &mut encoder).context("could not compress gzip data")?;
-                encoder.finish().context("could not finish gzip stream")?;
-                Ok(())
+                format.compress(source, output, level)
             })
         }
-        Command::Decompress { input, output } => {
+        Command::Decompress {
+            input,
+            output,
+            max_output_bytes,
+        } => {
+            let mut source = open_input(&input)?;
+            let mut header = [0; 4];
+            source.read_exact(&mut header).with_context(|| {
+                format!(
+                    "could not read a gzip or Zstandard header from {}",
+                    input.display()
+                )
+            })?;
+            let format = Format::detect(header)
+                .with_context(|| format!("could not identify {}", input.display()))?;
             let output = match output {
                 Some(path) => path,
                 None if input
                     .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("gz")) =>
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case(format.extension())) =>
                 {
                     input.with_extension("")
                 }
-                None => anyhow::bail!("specify --output when the input path has no .gz extension"),
+                None => anyhow::bail!(
+                    "specify --output when the input path has no .{} extension",
+                    format.extension()
+                ),
             };
 
-            write_output(&input, &output, |input, output| {
-                let mut decoder = MultiGzDecoder::new(input);
-                io::copy(&mut decoder, output).context("could not decompress gzip data")?;
-                Ok(())
+            write_output(&input, &output, |output| {
+                let source = Cursor::new(header).chain(source);
+                format.decompress(source, output, max_output_bytes)
             })
         }
     }
 }
 
+fn open_input(input_path: &Path) -> Result<BufReader<File>> {
+    File::open(input_path)
+        .map(BufReader::new)
+        .with_context(|| format!("could not open input {}", input_path.display()))
+}
+
 fn write_output(
     input_path: &Path,
     output_path: &Path,
-    transform: impl FnOnce(BufReader<File>, &mut BufWriter<&mut File>) -> Result<()>,
+    transform: impl FnOnce(&mut BufWriter<&mut File>) -> Result<()>,
 ) -> Result<()> {
-    let input = File::open(input_path)
-        .with_context(|| format!("could not open input {}", input_path.display()))?;
     let directory = output_path
         .parent()
         .filter(|path| !path.as_os_str().is_empty())
@@ -120,14 +151,14 @@ fn write_output(
 
     {
         let mut output = BufWriter::new(temp.as_file_mut());
-        transform(BufReader::new(input), &mut output)
+        transform(&mut output)
             .with_context(|| format!("could not process {}", input_path.display()))?;
         output
             .flush()
             .with_context(|| format!("could not write output {}", output_path.display()))?;
     }
 
-    // Publish the file only after the entire gzip stream has been processed.
+    // Publish the destination only after the entire stream has been processed.
     temp.persist_noclobber(output_path)
         .with_context(|| format!("could not create output {}", output_path.display()))?;
     println!("{}", output_path.display());
