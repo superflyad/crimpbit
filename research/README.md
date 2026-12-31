@@ -19,4 +19,4 @@ This is the pre-publication research record for Crimpbit. It combines academic f
 - **Try typed transforms only with an explicit data contract.** Delta and shuffle paid off on a controlled counter, while another fixture favored a different pipeline. The measurements justify a real-data investigation.
 - **Choose the language at the application and codec boundaries.** A Rust front end, C codec backend, and Python research harness can coexist. The measurements compare concrete implementations, so a language rewrite needs its own justification.
 
-The [experiment report](experiments.md) records exact sizes, timing boundaries, verification methods, and limits. The [source audit](crimpbit-audit.md) records compatibility questions that deserve a decision before making stronger public claims. The research artifacts are local preparation for publication.
+The [experiment report](experiments.md) records exact sizes, timing boundaries, verification methods, and limits. The [source audit](crimpbit-audit.md) records compatibility questions that deserve a decision before making stronger public claims.

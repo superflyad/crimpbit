@@ -1,15 +1,17 @@
 # Crimpbit
 
-Crimpbit is an open-source command-line tool for streaming gzip compression and decompression, written in Rust.
+[![CI](https://github.com/superflyad/crimpbit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/superflyad/crimpbit/actions/workflows/ci.yml)
+
+Crimpbit is a Rust CLI for streaming gzip compression and decompression, with experimental bounded-memory parallel compression.
 
 The name pairs **crimp**, a rock-climbing grip used on small edges, with **bit**, a unit of data.
 
 ## Quick start
 
-From the repository directory, install Crimpbit with a recent stable Rust toolchain.
+Install Crimpbit from GitHub with a recent stable Rust toolchain.
 
 ```sh
-cargo install --path . --locked
+cargo install --locked --git https://github.com/superflyad/crimpbit.git
 ```
 
 Compress a file, then restore it to a new path.
@@ -46,7 +48,7 @@ cargo test --locked
 
 ## Research
 
-The [research notes](research/README.md) cover compression fundamentals, open-source implementations, and reproducible experiments.
+The [research notes](research/README.md) cover compression fundamentals and open-source implementations. The [pigz comparison](research/parallel-gzip-pigz.md) records compatibility, throughput, and memory results, with commands to reproduce them.
 
 ## License
 

@@ -3,6 +3,7 @@ name = "crimpbit"
 version = "0.1.0"
 edition = "2024"
 description = "A streaming gzip compressor and decompressor written in Rust"
+repository = "https://github.com/superflyad/crimpbit"
 license = "MIT"
 readme = "README.md"
 keywords = ["gzip", "compression", "cli"]
