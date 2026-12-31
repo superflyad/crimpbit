@@ -1,0 +1,3560 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 16,
+    "python": "3.14.4",
+    "python_zlib": "1.3.1.zlib-ng",
+    "crimpbit_version": "crimpbit 0.1.0",
+    "crimpbit_binary_sha256": "df042c6c3e090358fda498cf7d8bc6f4077b28475280afeeab72b9b7226a31b1",
+    "pigz_version": "pigz 2.8",
+    "pigz_binary_sha256": "bafdcb7b49e8dd0abdb5c497719918e1937f75d2acfb43f87a04794e73f1029f",
+    "gnu_gzip_version": "gzip 1.14",
+    "benchmark_git_revision": "9b5af46baa0abcd22960f33980a8c1a8e65de264",
+    "pigz_packages": {
+      "pigz": {
+        "version": "2.8-1",
+        "url": "https://mirrors.kernel.org/sourceware/cygwin/x86_64/release/pigz/pigz-2.8-1.tar.xz",
+        "package_sha512": "53b2dc8972b7ff0aee8ac876df42d90d0d40eecb1292ddc2f31e15a7951963a4622328d7bae3b805391a16499579fff0f2f206b21e8db53dbf8c1e4340c6147a"
+      },
+      "cygwin": {
+        "version": "3.6.12-1",
+        "url": "https://mirrors.kernel.org/sourceware/cygwin/x86_64/release/cygwin/cygwin-3.6.12-1-x86_64.tar.xz",
+        "package_sha512": "c2ceaed3f6fb6c52c30c3fc06fe0ace4b5d9c452dc0a20fd31ffbeb46fd3f98cdea82136ff2feb6d889cb56731336808925f93b85bd9315f5fd544848a2bc582"
+      },
+      "zlib0": {
+        "version": "1.4-1",
+        "url": "https://mirrors.kernel.org/sourceware/cygwin/x86_64/release/zlib/zlib0/zlib0-1.4-1-x86_64.tar.zst",
+        "package_sha512": "2aa35b5560283f6ace3f53af7df5feab55de5f3bed4edbb4ee8da9d2a498ff9c031b3276a8267cc963fe717f5ee25c6440ec42103b6cc92f7ecc387f9f0bb63c"
+      }
+    }
+  },
+  "level": 6,
+  "repeats": 7,
+  "datasets": {
+    "mozilla": {
+      "input_bytes": 51220480,
+      "sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+      "configurations": {
+        "crimpbit-serial": {
+          "tool": "crimpbit",
+          "workers": null,
+          "block_kib": null,
+          "samples": [
+            {
+              "seconds": 4.004885800182819,
+              "peak_working_set_bytes": 5840896,
+              "peak_commit_bytes": 1253376
+            },
+            {
+              "seconds": 3.6277731999289244,
+              "peak_working_set_bytes": 5853184,
+              "peak_commit_bytes": 1290240
+            },
+            {
+              "seconds": 2.263707600068301,
+              "peak_working_set_bytes": 5853184,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 1.810982899973169,
+              "peak_working_set_bytes": 5853184,
+              "peak_commit_bytes": 1273856
+            },
+            {
+              "seconds": 1.6789768000598997,
+              "peak_working_set_bytes": 5840896,
+              "peak_commit_bytes": 1249280
+            },
+            {
+              "seconds": 1.7058930001221597,
+              "peak_working_set_bytes": 5849088,
+              "peak_commit_bytes": 1269760
+            },
+            {
+              "seconds": 1.6482114000245929,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1273856
+            }
+          ],
+          "bytes": 19179185,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 1.810982899973169,
+          "median_peak_working_set_bytes": 5849088,
+          "median_peak_commit_bytes": 1273856
+        },
+        "crimpbit-1w-128k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 1.6408367999829352,
+              "peak_working_set_bytes": 6107136,
+              "peak_commit_bytes": 1638400
+            },
+            {
+              "seconds": 1.3972605001181364,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 1.0584631999954581,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1630208
+            },
+            {
+              "seconds": 1.051507500000298,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1613824
+            },
+            {
+              "seconds": 0.7009083000011742,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1613824
+            },
+            {
+              "seconds": 0.6517370999790728,
+              "peak_working_set_bytes": 6103040,
+              "peak_commit_bytes": 1646592
+            },
+            {
+              "seconds": 0.6934488001279533,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1630208
+            }
+          ],
+          "bytes": 19407869,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 1.051507500000298,
+          "median_peak_working_set_bytes": 6094848,
+          "median_peak_commit_bytes": 1630208
+        },
+        "crimpbit-1w-1024k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 1.5130020000506192,
+              "peak_working_set_bytes": 7880704,
+              "peak_commit_bytes": 3559424
+            },
+            {
+              "seconds": 2.4882443000096828,
+              "peak_working_set_bytes": 7884800,
+              "peak_commit_bytes": 3514368
+            },
+            {
+              "seconds": 1.3511543998029083,
+              "peak_working_set_bytes": 7876608,
+              "peak_commit_bytes": 3555328
+            },
+            {
+              "seconds": 0.6182070998474956,
+              "peak_working_set_bytes": 7852032,
+              "peak_commit_bytes": 3559424
+            },
+            {
+              "seconds": 0.6214629001915455,
+              "peak_working_set_bytes": 7897088,
+              "peak_commit_bytes": 3526656
+            },
+            {
+              "seconds": 0.6010060999542475,
+              "peak_working_set_bytes": 7856128,
+              "peak_commit_bytes": 3493888
+            },
+            {
+              "seconds": 0.6096781000960618,
+              "peak_working_set_bytes": 7860224,
+              "peak_commit_bytes": 3555328
+            }
+          ],
+          "bytes": 19421393,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.6214629001915455,
+          "median_peak_working_set_bytes": 7876608,
+          "median_peak_commit_bytes": 3555328
+        },
+        "crimpbit-2w-128k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 1.1357694000471383,
+              "peak_working_set_bytes": 6795264,
+              "peak_commit_bytes": 2330624
+            },
+            {
+              "seconds": 0.9675108999945223,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2367488
+            },
+            {
+              "seconds": 1.4279370000585914,
+              "peak_working_set_bytes": 6770688,
+              "peak_commit_bytes": 2322432
+            },
+            {
+              "seconds": 1.6542927001137286,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2355200
+            },
+            {
+              "seconds": 0.3442722000181675,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2363392
+            },
+            {
+              "seconds": 0.34691510000266135,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2367488
+            },
+            {
+              "seconds": 0.3563132998533547,
+              "peak_working_set_bytes": 6782976,
+              "peak_commit_bytes": 2318336
+            }
+          ],
+          "bytes": 19407878,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.9675108999945223,
+          "median_peak_working_set_bytes": 6803456,
+          "median_peak_commit_bytes": 2355200
+        },
+        "crimpbit-2w-1024k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.6923942000139505,
+              "peak_working_set_bytes": 10272768,
+              "peak_commit_bytes": 6275072
+            },
+            {
+              "seconds": 0.9275133998598903,
+              "peak_working_set_bytes": 10235904,
+              "peak_commit_bytes": 6262784
+            },
+            {
+              "seconds": 0.7442650999873877,
+              "peak_working_set_bytes": 10240000,
+              "peak_commit_bytes": 6279168
+            },
+            {
+              "seconds": 0.5094391000457108,
+              "peak_working_set_bytes": 10244096,
+              "peak_commit_bytes": 6266880
+            },
+            {
+              "seconds": 0.3236496997997165,
+              "peak_working_set_bytes": 10158080,
+              "peak_commit_bytes": 6279168
+            },
+            {
+              "seconds": 0.32113100006245077,
+              "peak_working_set_bytes": 10235904,
+              "peak_commit_bytes": 6283264
+            },
+            {
+              "seconds": 0.3181555001065135,
+              "peak_working_set_bytes": 10264576,
+              "peak_commit_bytes": 6287360
+            }
+          ],
+          "bytes": 19421394,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.5094391000457108,
+          "median_peak_working_set_bytes": 10240000,
+          "median_peak_commit_bytes": 6279168
+        },
+        "crimpbit-4w-128k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.38623049994930625,
+              "peak_working_set_bytes": 8196096,
+              "peak_commit_bytes": 3850240
+            },
+            {
+              "seconds": 0.4375672999303788,
+              "peak_working_set_bytes": 8192000,
+              "peak_commit_bytes": 3833856
+            },
+            {
+              "seconds": 0.4196442000102252,
+              "peak_working_set_bytes": 8216576,
+              "peak_commit_bytes": 3899392
+            },
+            {
+              "seconds": 0.21153910015709698,
+              "peak_working_set_bytes": 8196096,
+              "peak_commit_bytes": 3846144
+            },
+            {
+              "seconds": 0.20174760022200644,
+              "peak_working_set_bytes": 8249344,
+              "peak_commit_bytes": 3842048
+            },
+            {
+              "seconds": 0.19685359997674823,
+              "peak_working_set_bytes": 8192000,
+              "peak_commit_bytes": 3878912
+            },
+            {
+              "seconds": 0.18506889999844134,
+              "peak_working_set_bytes": 8187904,
+              "peak_commit_bytes": 3854336
+            }
+          ],
+          "bytes": 19407878,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.21153910015709698,
+          "median_peak_working_set_bytes": 8196096,
+          "median_peak_commit_bytes": 3850240
+        },
+        "crimpbit-4w-1024k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.2632661000825465,
+              "peak_working_set_bytes": 14782464,
+              "peak_commit_bytes": 11714560
+            },
+            {
+              "seconds": 0.32892789994366467,
+              "peak_working_set_bytes": 14766080,
+              "peak_commit_bytes": 11665408
+            },
+            {
+              "seconds": 0.41260510007850826,
+              "peak_working_set_bytes": 14802944,
+              "peak_commit_bytes": 11722752
+            },
+            {
+              "seconds": 0.18672290001995862,
+              "peak_working_set_bytes": 14864384,
+              "peak_commit_bytes": 11677696
+            },
+            {
+              "seconds": 0.18390020006336272,
+              "peak_working_set_bytes": 14807040,
+              "peak_commit_bytes": 11689984
+            },
+            {
+              "seconds": 0.18073790008202195,
+              "peak_working_set_bytes": 14831616,
+              "peak_commit_bytes": 11657216
+            },
+            {
+              "seconds": 0.17720479983836412,
+              "peak_working_set_bytes": 14884864,
+              "peak_commit_bytes": 11726848
+            }
+          ],
+          "bytes": 19421395,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.18672290001995862,
+          "median_peak_working_set_bytes": 14807040,
+          "median_peak_commit_bytes": 11689984
+        },
+        "crimpbit-8w-128k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.20457200007513165,
+              "peak_working_set_bytes": 10981376,
+              "peak_commit_bytes": 6881280
+            },
+            {
+              "seconds": 0.18221270013600588,
+              "peak_working_set_bytes": 10985472,
+              "peak_commit_bytes": 6856704
+            },
+            {
+              "seconds": 0.2282382999546826,
+              "peak_working_set_bytes": 10981376,
+              "peak_commit_bytes": 6860800
+            },
+            {
+              "seconds": 0.12288359995000064,
+              "peak_working_set_bytes": 10997760,
+              "peak_commit_bytes": 6836224
+            },
+            {
+              "seconds": 0.1266140998341143,
+              "peak_working_set_bytes": 11005952,
+              "peak_commit_bytes": 6823936
+            },
+            {
+              "seconds": 0.12767770001664758,
+              "peak_working_set_bytes": 11014144,
+              "peak_commit_bytes": 6877184
+            },
+            {
+              "seconds": 0.12136019999161363,
+              "peak_working_set_bytes": 11001856,
+              "peak_commit_bytes": 6897664
+            }
+          ],
+          "bytes": 19407874,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.12767770001664758,
+          "median_peak_working_set_bytes": 10997760,
+          "median_peak_commit_bytes": 6860800
+        },
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.18230440001934767,
+              "peak_working_set_bytes": 22491136,
+              "peak_commit_bytes": 22532096
+            },
+            {
+              "seconds": 0.1740699999500066,
+              "peak_working_set_bytes": 22474752,
+              "peak_commit_bytes": 22560768
+            },
+            {
+              "seconds": 0.1837245998904109,
+              "peak_working_set_bytes": 22487040,
+              "peak_commit_bytes": 22548480
+            },
+            {
+              "seconds": 0.14548439998179674,
+              "peak_working_set_bytes": 22466560,
+              "peak_commit_bytes": 22593536
+            },
+            {
+              "seconds": 0.11330259987153113,
+              "peak_working_set_bytes": 22409216,
+              "peak_commit_bytes": 22519808
+            },
+            {
+              "seconds": 0.11635700007900596,
+              "peak_working_set_bytes": 22564864,
+              "peak_commit_bytes": 22577152
+            },
+            {
+              "seconds": 0.11470219981856644,
+              "peak_working_set_bytes": 22548480,
+              "peak_commit_bytes": 22581248
+            }
+          ],
+          "bytes": 19421395,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.14548439998179674,
+          "median_peak_working_set_bytes": 22487040,
+          "median_peak_commit_bytes": 22560768
+        },
+        "pigz-1w-128k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 1.9837837000377476,
+              "peak_working_set_bytes": 13004800,
+              "peak_commit_bytes": 7557120
+            },
+            {
+              "seconds": 1.8852202000562102,
+              "peak_working_set_bytes": 13029376,
+              "peak_commit_bytes": 7610368
+            },
+            {
+              "seconds": 2.1094601000659168,
+              "peak_working_set_bytes": 13021184,
+              "peak_commit_bytes": 7602176
+            },
+            {
+              "seconds": 1.950720899971202,
+              "peak_working_set_bytes": 13008896,
+              "peak_commit_bytes": 7585792
+            },
+            {
+              "seconds": 1.464794300030917,
+              "peak_working_set_bytes": 13017088,
+              "peak_commit_bytes": 7589888
+            },
+            {
+              "seconds": 1.502735299989581,
+              "peak_working_set_bytes": 12894208,
+              "peak_commit_bytes": 7380992
+            },
+            {
+              "seconds": 1.4664936000481248,
+              "peak_working_set_bytes": 13025280,
+              "peak_commit_bytes": 7602176
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 1.8852202000562102,
+          "median_peak_working_set_bytes": 13017088,
+          "median_peak_commit_bytes": 7589888
+        },
+        "pigz-1w-1024k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 3.581543199950829,
+              "peak_working_set_bytes": 15699968,
+              "peak_commit_bytes": 10489856
+            },
+            {
+              "seconds": 3.0735814999789,
+              "peak_working_set_bytes": 15712256,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 3.5931613999418914,
+              "peak_working_set_bytes": 15720448,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 3.4679357998538762,
+              "peak_working_set_bytes": 15728640,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 1.4663689001463354,
+              "peak_working_set_bytes": 15708160,
+              "peak_commit_bytes": 10493952
+            },
+            {
+              "seconds": 1.6258074000943452,
+              "peak_working_set_bytes": 15712256,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 1.466069099958986,
+              "peak_working_set_bytes": 15699968,
+              "peak_commit_bytes": 10485760
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 3.0735814999789,
+          "median_peak_working_set_bytes": 15712256,
+          "median_peak_commit_bytes": 10506240
+        },
+        "pigz-2w-128k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 1.1355116998311132,
+              "peak_working_set_bytes": 14442496,
+              "peak_commit_bytes": 9281536
+            },
+            {
+              "seconds": 0.9835539001505822,
+              "peak_working_set_bytes": 14512128,
+              "peak_commit_bytes": 9441280
+            },
+            {
+              "seconds": 1.1002020998857915,
+              "peak_working_set_bytes": 14385152,
+              "peak_commit_bytes": 9330688
+            },
+            {
+              "seconds": 0.97888970002532,
+              "peak_working_set_bytes": 14385152,
+              "peak_commit_bytes": 9224192
+            },
+            {
+              "seconds": 0.7770934998989105,
+              "peak_working_set_bytes": 14503936,
+              "peak_commit_bytes": 9457664
+            },
+            {
+              "seconds": 0.8348955998662859,
+              "peak_working_set_bytes": 14512128,
+              "peak_commit_bytes": 9433088
+            },
+            {
+              "seconds": 0.7916379999369383,
+              "peak_working_set_bytes": 14401536,
+              "peak_commit_bytes": 9314304
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.97888970002532,
+          "median_peak_working_set_bytes": 14442496,
+          "median_peak_commit_bytes": 9330688
+        },
+        "pigz-2w-1024k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 1.0328168000560254,
+              "peak_working_set_bytes": 23191552,
+              "peak_commit_bytes": 19034112
+            },
+            {
+              "seconds": 1.0505166999064386,
+              "peak_working_set_bytes": 23916544,
+              "peak_commit_bytes": 20221952
+            },
+            {
+              "seconds": 0.9035117998719215,
+              "peak_working_set_bytes": 23719936,
+              "peak_commit_bytes": 20213760
+            },
+            {
+              "seconds": 0.8097477999981493,
+              "peak_working_set_bytes": 23724032,
+              "peak_commit_bytes": 20209664
+            },
+            {
+              "seconds": 0.7688603999558836,
+              "peak_working_set_bytes": 23719936,
+              "peak_commit_bytes": 20213760
+            },
+            {
+              "seconds": 0.8362400000914931,
+              "peak_working_set_bytes": 23674880,
+              "peak_commit_bytes": 20230144
+            },
+            {
+              "seconds": 0.7615042000543326,
+              "peak_working_set_bytes": 23199744,
+              "peak_commit_bytes": 19038208
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.8362400000914931,
+          "median_peak_working_set_bytes": 23719936,
+          "median_peak_commit_bytes": 20213760
+        },
+        "pigz-4w-128k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.5484251000452787,
+              "peak_working_set_bytes": 16228352,
+              "peak_commit_bytes": 11403264
+            },
+            {
+              "seconds": 0.5905414000153542,
+              "peak_working_set_bytes": 16113664,
+              "peak_commit_bytes": 11370496
+            },
+            {
+              "seconds": 0.640471100108698,
+              "peak_working_set_bytes": 16035840,
+              "peak_commit_bytes": 11206656
+            },
+            {
+              "seconds": 0.5907866000197828,
+              "peak_working_set_bytes": 16228352,
+              "peak_commit_bytes": 11595776
+            },
+            {
+              "seconds": 0.44588749995455146,
+              "peak_working_set_bytes": 16089088,
+              "peak_commit_bytes": 11198464
+            },
+            {
+              "seconds": 0.47038950002752244,
+              "peak_working_set_bytes": 16113664,
+              "peak_commit_bytes": 11223040
+            },
+            {
+              "seconds": 0.4590504998341203,
+              "peak_working_set_bytes": 16171008,
+              "peak_commit_bytes": 11390976
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.5484251000452787,
+          "median_peak_working_set_bytes": 16113664,
+          "median_peak_commit_bytes": 11370496
+        },
+        "pigz-4w-1024k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.5987968998961151,
+              "peak_working_set_bytes": 29683712,
+              "peak_commit_bytes": 27770880
+            },
+            {
+              "seconds": 0.5521060999017209,
+              "peak_working_set_bytes": 30138368,
+              "peak_commit_bytes": 28934144
+            },
+            {
+              "seconds": 0.5556926000863314,
+              "peak_working_set_bytes": 29552640,
+              "peak_commit_bytes": 27766784
+            },
+            {
+              "seconds": 0.4745413002092391,
+              "peak_working_set_bytes": 29683712,
+              "peak_commit_bytes": 27762688
+            },
+            {
+              "seconds": 0.4748849000316113,
+              "peak_working_set_bytes": 30134272,
+              "peak_commit_bytes": 28958720
+            },
+            {
+              "seconds": 0.4546662999782711,
+              "peak_working_set_bytes": 30056448,
+              "peak_commit_bytes": 28725248
+            },
+            {
+              "seconds": 0.4367720000445843,
+              "peak_working_set_bytes": 30015488,
+              "peak_commit_bytes": 28946432
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.4748849000316113,
+          "median_peak_working_set_bytes": 30015488,
+          "median_peak_commit_bytes": 28725248
+        },
+        "pigz-8w-128k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.3875565000344068,
+              "peak_working_set_bytes": 19316736,
+              "peak_commit_bytes": 15118336
+            },
+            {
+              "seconds": 0.36515339999459684,
+              "peak_working_set_bytes": 19468288,
+              "peak_commit_bytes": 15433728
+            },
+            {
+              "seconds": 0.3882865000050515,
+              "peak_working_set_bytes": 19275776,
+              "peak_commit_bytes": 15110144
+            },
+            {
+              "seconds": 0.2894152000080794,
+              "peak_working_set_bytes": 19378176,
+              "peak_commit_bytes": 15114240
+            },
+            {
+              "seconds": 0.291357500012964,
+              "peak_working_set_bytes": 19292160,
+              "peak_commit_bytes": 15110144
+            },
+            {
+              "seconds": 0.2920504999347031,
+              "peak_working_set_bytes": 19009536,
+              "peak_commit_bytes": 14917632
+            },
+            {
+              "seconds": 0.2747066000010818,
+              "peak_working_set_bytes": 19390464,
+              "peak_commit_bytes": 15093760
+            }
+          ],
+          "bytes": 19073672,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.2920504999347031,
+          "median_peak_working_set_bytes": 19316736,
+          "median_peak_commit_bytes": 15110144
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.40109689999371767,
+              "peak_working_set_bytes": 41517056,
+              "peak_commit_bytes": 44081152
+            },
+            {
+              "seconds": 0.42729949997738004,
+              "peak_working_set_bytes": 41390080,
+              "peak_commit_bytes": 44105728
+            },
+            {
+              "seconds": 0.39165510004386306,
+              "peak_working_set_bytes": 41299968,
+              "peak_commit_bytes": 43880448
+            },
+            {
+              "seconds": 0.3574985000304878,
+              "peak_working_set_bytes": 41394176,
+              "peak_commit_bytes": 44085248
+            },
+            {
+              "seconds": 0.2925446000881493,
+              "peak_working_set_bytes": 42725376,
+              "peak_commit_bytes": 47624192
+            },
+            {
+              "seconds": 0.28481819992884994,
+              "peak_working_set_bytes": 42184704,
+              "peak_commit_bytes": 46448640
+            },
+            {
+              "seconds": 0.27906180010177195,
+              "peak_working_set_bytes": 41828352,
+              "peak_commit_bytes": 45051904
+            }
+          ],
+          "bytes": 19083743,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.3574985000304878,
+          "median_peak_working_set_bytes": 41517056,
+          "median_peak_commit_bytes": 44105728
+        }
+      }
+    },
+    "dickens": {
+      "input_bytes": 10192446,
+      "sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "configurations": {
+        "crimpbit-serial": {
+          "tool": "crimpbit",
+          "workers": null,
+          "block_kib": null,
+          "samples": [
+            {
+              "seconds": 0.4166625998914242,
+              "peak_working_set_bytes": 5861376,
+              "peak_commit_bytes": 1286144
+            },
+            {
+              "seconds": 0.4302924999501556,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 0.4263853000011295,
+              "peak_working_set_bytes": 5849088,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 0.45720830000936985,
+              "peak_working_set_bytes": 5849088,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 0.425650899996981,
+              "peak_working_set_bytes": 5849088,
+              "peak_commit_bytes": 1277952
+            },
+            {
+              "seconds": 0.4229692001827061,
+              "peak_working_set_bytes": 5849088,
+              "peak_commit_bytes": 1277952
+            },
+            {
+              "seconds": 0.422373800072819,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1273856
+            }
+          ],
+          "bytes": 3872892,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.425650899996981,
+          "median_peak_working_set_bytes": 5849088,
+          "median_peak_commit_bytes": 1282048
+        },
+        "crimpbit-1w-128k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.17658889992162585,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 0.1859981999732554,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 0.18664680002257228,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1630208
+            },
+            {
+              "seconds": 0.1813393000047654,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1634304
+            },
+            {
+              "seconds": 0.18388850009068847,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 0.19689549994654953,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1605632
+            },
+            {
+              "seconds": 0.17994319996796548,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1630208
+            }
+          ],
+          "bytes": 3897316,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.18388850009068847,
+          "median_peak_working_set_bytes": 6094848,
+          "median_peak_commit_bytes": 1609728
+        },
+        "crimpbit-1w-1024k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.17045049997977912,
+              "peak_working_set_bytes": 7299072,
+              "peak_commit_bytes": 3551232
+            },
+            {
+              "seconds": 0.17322520003654063,
+              "peak_working_set_bytes": 7335936,
+              "peak_commit_bytes": 3559424
+            },
+            {
+              "seconds": 0.17438149987719953,
+              "peak_working_set_bytes": 7319552,
+              "peak_commit_bytes": 3555328
+            },
+            {
+              "seconds": 0.1697007000911981,
+              "peak_working_set_bytes": 7311360,
+              "peak_commit_bytes": 3506176
+            },
+            {
+              "seconds": 0.17050360003486276,
+              "peak_working_set_bytes": 7315456,
+              "peak_commit_bytes": 3510272
+            },
+            {
+              "seconds": 0.1659527998417616,
+              "peak_working_set_bytes": 7327744,
+              "peak_commit_bytes": 3547136
+            },
+            {
+              "seconds": 0.1712102999445051,
+              "peak_working_set_bytes": 7360512,
+              "peak_commit_bytes": 3547136
+            }
+          ],
+          "bytes": 3895276,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.17050360003486276,
+          "median_peak_working_set_bytes": 7319552,
+          "median_peak_commit_bytes": 3547136
+        },
+        "crimpbit-2w-128k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.09736070013605058,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2367488
+            },
+            {
+              "seconds": 0.09877230017445982,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2351104
+            },
+            {
+              "seconds": 0.09918199991807342,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2359296
+            },
+            {
+              "seconds": 0.10407819994725287,
+              "peak_working_set_bytes": 6799360,
+              "peak_commit_bytes": 2355200
+            },
+            {
+              "seconds": 0.10005530016496778,
+              "peak_working_set_bytes": 6795264,
+              "peak_commit_bytes": 2363392
+            },
+            {
+              "seconds": 0.09926799987442791,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2363392
+            },
+            {
+              "seconds": 0.09833150007762015,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2351104
+            }
+          ],
+          "bytes": 3897326,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.09918199991807342,
+          "median_peak_working_set_bytes": 6803456,
+          "median_peak_commit_bytes": 2359296
+        },
+        "crimpbit-2w-1024k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.09793790010735393,
+              "peak_working_set_bytes": 9244672,
+              "peak_commit_bytes": 6262784
+            },
+            {
+              "seconds": 0.0930369000416249,
+              "peak_working_set_bytes": 9248768,
+              "peak_commit_bytes": 6275072
+            },
+            {
+              "seconds": 0.0920424999203533,
+              "peak_working_set_bytes": 9244672,
+              "peak_commit_bytes": 6287360
+            },
+            {
+              "seconds": 0.09900839999318123,
+              "peak_working_set_bytes": 9269248,
+              "peak_commit_bytes": 6238208
+            },
+            {
+              "seconds": 0.09324820013716817,
+              "peak_working_set_bytes": 9224192,
+              "peak_commit_bytes": 6238208
+            },
+            {
+              "seconds": 0.09528839983977377,
+              "peak_working_set_bytes": 9228288,
+              "peak_commit_bytes": 6291456
+            },
+            {
+              "seconds": 0.09759060014039278,
+              "peak_working_set_bytes": 9211904,
+              "peak_commit_bytes": 6270976
+            }
+          ],
+          "bytes": 3895276,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.09528839983977377,
+          "median_peak_working_set_bytes": 9244672,
+          "median_peak_commit_bytes": 6270976
+        },
+        "crimpbit-4w-128k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.06586270011030138,
+              "peak_working_set_bytes": 8192000,
+              "peak_commit_bytes": 3854336
+            },
+            {
+              "seconds": 0.05767190014012158,
+              "peak_working_set_bytes": 8208384,
+              "peak_commit_bytes": 3874816
+            },
+            {
+              "seconds": 0.06268730014562607,
+              "peak_working_set_bytes": 8220672,
+              "peak_commit_bytes": 3887104
+            },
+            {
+              "seconds": 0.055420099990442395,
+              "peak_working_set_bytes": 8261632,
+              "peak_commit_bytes": 3891200
+            },
+            {
+              "seconds": 0.061417700024321675,
+              "peak_working_set_bytes": 8212480,
+              "peak_commit_bytes": 3850240
+            },
+            {
+              "seconds": 0.05778049980290234,
+              "peak_working_set_bytes": 8208384,
+              "peak_commit_bytes": 3850240
+            },
+            {
+              "seconds": 0.05628799996338785,
+              "peak_working_set_bytes": 8187904,
+              "peak_commit_bytes": 3850240
+            }
+          ],
+          "bytes": 3897315,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.05778049980290234,
+          "median_peak_working_set_bytes": 8208384,
+          "median_peak_commit_bytes": 3854336
+        },
+        "crimpbit-4w-1024k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.06407069996930659,
+              "peak_working_set_bytes": 13094912,
+              "peak_commit_bytes": 11689984
+            },
+            {
+              "seconds": 0.06709050014615059,
+              "peak_working_set_bytes": 13074432,
+              "peak_commit_bytes": 11689984
+            },
+            {
+              "seconds": 0.06579629983752966,
+              "peak_working_set_bytes": 13058048,
+              "peak_commit_bytes": 11689984
+            },
+            {
+              "seconds": 0.06576999998651445,
+              "peak_working_set_bytes": 13037568,
+              "peak_commit_bytes": 11673600
+            },
+            {
+              "seconds": 0.06559210014529526,
+              "peak_working_set_bytes": 13070336,
+              "peak_commit_bytes": 11685888
+            },
+            {
+              "seconds": 0.06738130003213882,
+              "peak_working_set_bytes": 13074432,
+              "peak_commit_bytes": 11689984
+            },
+            {
+              "seconds": 0.06569850002415478,
+              "peak_working_set_bytes": 13000704,
+              "peak_commit_bytes": 11718656
+            }
+          ],
+          "bytes": 3895276,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.06576999998651445,
+          "median_peak_working_set_bytes": 13070336,
+          "median_peak_commit_bytes": 11689984
+        },
+        "crimpbit-8w-128k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.04477649996988475,
+              "peak_working_set_bytes": 10977280,
+              "peak_commit_bytes": 6856704
+            },
+            {
+              "seconds": 0.046226599952206016,
+              "peak_working_set_bytes": 10977280,
+              "peak_commit_bytes": 6873088
+            },
+            {
+              "seconds": 0.041656400077044964,
+              "peak_working_set_bytes": 11001856,
+              "peak_commit_bytes": 6868992
+            },
+            {
+              "seconds": 0.04453880013898015,
+              "peak_working_set_bytes": 11005952,
+              "peak_commit_bytes": 6877184
+            },
+            {
+              "seconds": 0.040757999988272786,
+              "peak_working_set_bytes": 10989568,
+              "peak_commit_bytes": 6885376
+            },
+            {
+              "seconds": 0.04352770000696182,
+              "peak_working_set_bytes": 11010048,
+              "peak_commit_bytes": 6889472
+            },
+            {
+              "seconds": 0.04390109982341528,
+              "peak_working_set_bytes": 11001856,
+              "peak_commit_bytes": 6914048
+            }
+          ],
+          "bytes": 3897325,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.04390109982341528,
+          "median_peak_working_set_bytes": 11001856,
+          "median_peak_commit_bytes": 6877184
+        },
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.05783750000409782,
+              "peak_working_set_bytes": 20578304,
+              "peak_commit_bytes": 22564864
+            },
+            {
+              "seconds": 0.05128280003555119,
+              "peak_working_set_bytes": 20537344,
+              "peak_commit_bytes": 22532096
+            },
+            {
+              "seconds": 0.04876239993609488,
+              "peak_working_set_bytes": 20475904,
+              "peak_commit_bytes": 22511616
+            },
+            {
+              "seconds": 0.051985699916258454,
+              "peak_working_set_bytes": 20570112,
+              "peak_commit_bytes": 22540288
+            },
+            {
+              "seconds": 0.05188809987157583,
+              "peak_working_set_bytes": 20463616,
+              "peak_commit_bytes": 22544384
+            },
+            {
+              "seconds": 0.056399399880319834,
+              "peak_working_set_bytes": 20545536,
+              "peak_commit_bytes": 22491136
+            },
+            {
+              "seconds": 0.04921729979105294,
+              "peak_working_set_bytes": 20230144,
+              "peak_commit_bytes": 22556672
+            }
+          ],
+          "bytes": 3895276,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.05188809987157583,
+          "median_peak_working_set_bytes": 20537344,
+          "median_peak_commit_bytes": 22540288
+        },
+        "pigz-1w-128k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.4905203999951482,
+              "peak_working_set_bytes": 12951552,
+              "peak_commit_bytes": 7598080
+            },
+            {
+              "seconds": 0.500828200019896,
+              "peak_working_set_bytes": 12959744,
+              "peak_commit_bytes": 7610368
+            },
+            {
+              "seconds": 0.5042185001075268,
+              "peak_working_set_bytes": 12939264,
+              "peak_commit_bytes": 7589888
+            },
+            {
+              "seconds": 0.5287246000953019,
+              "peak_working_set_bytes": 12959744,
+              "peak_commit_bytes": 7610368
+            },
+            {
+              "seconds": 0.49769639992155135,
+              "peak_working_set_bytes": 12947456,
+              "peak_commit_bytes": 7598080
+            },
+            {
+              "seconds": 0.4962416999042034,
+              "peak_working_set_bytes": 12935168,
+              "peak_commit_bytes": 7581696
+            },
+            {
+              "seconds": 0.49166179983876646,
+              "peak_working_set_bytes": 12947456,
+              "peak_commit_bytes": 7598080
+            }
+          ],
+          "bytes": 3873448,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.49769639992155135,
+          "median_peak_working_set_bytes": 12947456,
+          "median_peak_commit_bytes": 7598080
+        },
+        "pigz-1w-1024k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.5001582999248058,
+              "peak_working_set_bytes": 15183872,
+              "peak_commit_bytes": 10493952
+            },
+            {
+              "seconds": 0.4840163001790643,
+              "peak_working_set_bytes": 15183872,
+              "peak_commit_bytes": 10493952
+            },
+            {
+              "seconds": 0.49838679982349277,
+              "peak_working_set_bytes": 15187968,
+              "peak_commit_bytes": 10502144
+            },
+            {
+              "seconds": 0.5195167001802474,
+              "peak_working_set_bytes": 15204352,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 0.49520979984663427,
+              "peak_working_set_bytes": 15187968,
+              "peak_commit_bytes": 10498048
+            },
+            {
+              "seconds": 0.49247829988598824,
+              "peak_working_set_bytes": 15183872,
+              "peak_commit_bytes": 10510336
+            },
+            {
+              "seconds": 0.5136747998185456,
+              "peak_working_set_bytes": 15183872,
+              "peak_commit_bytes": 10489856
+            }
+          ],
+          "bytes": 3871753,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.49838679982349277,
+          "median_peak_working_set_bytes": 15183872,
+          "median_peak_commit_bytes": 10498048
+        },
+        "pigz-2w-128k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.27530320012010634,
+              "peak_working_set_bytes": 14217216,
+              "peak_commit_bytes": 9302016
+            },
+            {
+              "seconds": 0.2774282000027597,
+              "peak_working_set_bytes": 14221312,
+              "peak_commit_bytes": 9310208
+            },
+            {
+              "seconds": 0.2754434000235051,
+              "peak_working_set_bytes": 14094336,
+              "peak_commit_bytes": 9093120
+            },
+            {
+              "seconds": 0.2918136001098901,
+              "peak_working_set_bytes": 14225408,
+              "peak_commit_bytes": 9314304
+            },
+            {
+              "seconds": 0.28711159992963076,
+              "peak_working_set_bytes": 14209024,
+              "peak_commit_bytes": 9273344
+            },
+            {
+              "seconds": 0.2762402000371367,
+              "peak_working_set_bytes": 14098432,
+              "peak_commit_bytes": 9101312
+            },
+            {
+              "seconds": 0.28060309984721243,
+              "peak_working_set_bytes": 14217216,
+              "peak_commit_bytes": 9314304
+            }
+          ],
+          "bytes": 3873448,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.2774282000027597,
+          "median_peak_working_set_bytes": 14217216,
+          "median_peak_commit_bytes": 9302016
+        },
+        "pigz-2w-1024k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.27874740003608167,
+              "peak_working_set_bytes": 21786624,
+              "peak_commit_bytes": 19054592
+            },
+            {
+              "seconds": 0.2854583999142051,
+              "peak_working_set_bytes": 21757952,
+              "peak_commit_bytes": 19042304
+            },
+            {
+              "seconds": 0.2874072000849992,
+              "peak_working_set_bytes": 21757952,
+              "peak_commit_bytes": 19042304
+            },
+            {
+              "seconds": 0.2805062001571059,
+              "peak_working_set_bytes": 21753856,
+              "peak_commit_bytes": 19038208
+            },
+            {
+              "seconds": 0.28547840006649494,
+              "peak_working_set_bytes": 21766144,
+              "peak_commit_bytes": 19050496
+            },
+            {
+              "seconds": 0.28067569993436337,
+              "peak_working_set_bytes": 21643264,
+              "peak_commit_bytes": 18837504
+            },
+            {
+              "seconds": 0.28247389988973737,
+              "peak_working_set_bytes": 21757952,
+              "peak_commit_bytes": 19034112
+            }
+          ],
+          "bytes": 3871753,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.28247389988973737,
+          "median_peak_working_set_bytes": 21757952,
+          "median_peak_commit_bytes": 19042304
+        },
+        "pigz-4w-128k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.17429349990561604,
+              "peak_working_set_bytes": 15589376,
+              "peak_commit_bytes": 11042816
+            },
+            {
+              "seconds": 0.17345240013673902,
+              "peak_working_set_bytes": 15601664,
+              "peak_commit_bytes": 11079680
+            },
+            {
+              "seconds": 0.1801495999097824,
+              "peak_working_set_bytes": 15605760,
+              "peak_commit_bytes": 11075584
+            },
+            {
+              "seconds": 0.19844549987465143,
+              "peak_working_set_bytes": 15532032,
+              "peak_commit_bytes": 10846208
+            },
+            {
+              "seconds": 0.18146829982288182,
+              "peak_working_set_bytes": 15589376,
+              "peak_commit_bytes": 11059200
+            },
+            {
+              "seconds": 0.18644990003667772,
+              "peak_working_set_bytes": 15638528,
+              "peak_commit_bytes": 11198464
+            },
+            {
+              "seconds": 0.17201509978622198,
+              "peak_working_set_bytes": 15597568,
+              "peak_commit_bytes": 11071488
+            }
+          ],
+          "bytes": 3873448,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.1801495999097824,
+          "median_peak_working_set_bytes": 15597568,
+          "median_peak_commit_bytes": 11071488
+        },
+        "pigz-4w-1024k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.1963514001108706,
+              "peak_working_set_bytes": 27914240,
+              "peak_commit_bytes": 27770880
+            },
+            {
+              "seconds": 0.19817550014704466,
+              "peak_working_set_bytes": 27975680,
+              "peak_commit_bytes": 27770880
+            },
+            {
+              "seconds": 0.1964797000400722,
+              "peak_working_set_bytes": 27504640,
+              "peak_commit_bytes": 26574848
+            },
+            {
+              "seconds": 0.19795290008187294,
+              "peak_working_set_bytes": 27512832,
+              "peak_commit_bytes": 26574848
+            },
+            {
+              "seconds": 0.19474479998461902,
+              "peak_working_set_bytes": 27840512,
+              "peak_commit_bytes": 27758592
+            },
+            {
+              "seconds": 0.19268300011754036,
+              "peak_working_set_bytes": 27848704,
+              "peak_commit_bytes": 27553792
+            },
+            {
+              "seconds": 0.19129049987532198,
+              "peak_working_set_bytes": 27504640,
+              "peak_commit_bytes": 26550272
+            }
+          ],
+          "bytes": 3871753,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.1963514001108706,
+          "median_peak_working_set_bytes": 27840512,
+          "median_peak_commit_bytes": 27553792
+        },
+        "pigz-8w-128k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.12284899991936982,
+              "peak_working_set_bytes": 18042880,
+              "peak_commit_bytes": 14368768
+            },
+            {
+              "seconds": 0.12807180010713637,
+              "peak_working_set_bytes": 18128896,
+              "peak_commit_bytes": 14245888
+            },
+            {
+              "seconds": 0.12208459991961718,
+              "peak_working_set_bytes": 18132992,
+              "peak_commit_bytes": 14254080
+            },
+            {
+              "seconds": 0.1250861999578774,
+              "peak_working_set_bytes": 18235392,
+              "peak_commit_bytes": 14585856
+            },
+            {
+              "seconds": 0.12900890014134347,
+              "peak_working_set_bytes": 18128896,
+              "peak_commit_bytes": 14397440
+            },
+            {
+              "seconds": 0.12655350007116795,
+              "peak_working_set_bytes": 18051072,
+              "peak_commit_bytes": 14389248
+            },
+            {
+              "seconds": 0.1182158999145031,
+              "peak_working_set_bytes": 18116608,
+              "peak_commit_bytes": 14254080
+            }
+          ],
+          "bytes": 3873448,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.1250861999578774,
+          "median_peak_working_set_bytes": 18128896,
+          "median_peak_commit_bytes": 14368768
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.15394690004177392,
+              "peak_working_set_bytes": 30470144,
+              "peak_commit_bytes": 32784384
+            },
+            {
+              "seconds": 0.15323629998601973,
+              "peak_working_set_bytes": 30801920,
+              "peak_commit_bytes": 33972224
+            },
+            {
+              "seconds": 0.15934980008751154,
+              "peak_working_set_bytes": 30793728,
+              "peak_commit_bytes": 33939456
+            },
+            {
+              "seconds": 0.1594111998565495,
+              "peak_working_set_bytes": 30806016,
+              "peak_commit_bytes": 33984512
+            },
+            {
+              "seconds": 0.15854610013775527,
+              "peak_working_set_bytes": 30806016,
+              "peak_commit_bytes": 33972224
+            },
+            {
+              "seconds": 0.16012690006755292,
+              "peak_working_set_bytes": 30810112,
+              "peak_commit_bytes": 33955840
+            },
+            {
+              "seconds": 0.15534299984574318,
+              "peak_working_set_bytes": 30814208,
+              "peak_commit_bytes": 33984512
+            }
+          ],
+          "bytes": 3871753,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.15854610013775527,
+          "median_peak_working_set_bytes": 30806016,
+          "median_peak_commit_bytes": 33972224
+        }
+      }
+    },
+    "xml": {
+      "input_bytes": 5345280,
+      "sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+      "configurations": {
+        "crimpbit-serial": {
+          "tool": "crimpbit",
+          "workers": null,
+          "block_kib": null,
+          "samples": [
+            {
+              "seconds": 0.09106860007159412,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 0.09382620011456311,
+              "peak_working_set_bytes": 5832704,
+              "peak_commit_bytes": 1253376
+            },
+            {
+              "seconds": 0.0889390001539141,
+              "peak_working_set_bytes": 5836800,
+              "peak_commit_bytes": 1273856
+            },
+            {
+              "seconds": 0.08642259985208511,
+              "peak_working_set_bytes": 5832704,
+              "peak_commit_bytes": 1257472
+            },
+            {
+              "seconds": 0.08780539990402758,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1282048
+            },
+            {
+              "seconds": 0.08692189981229603,
+              "peak_working_set_bytes": 5832704,
+              "peak_commit_bytes": 1253376
+            },
+            {
+              "seconds": 0.09091200004331768,
+              "peak_working_set_bytes": 5840896,
+              "peak_commit_bytes": 1286144
+            }
+          ],
+          "bytes": 676297,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.0889390001539141,
+          "median_peak_working_set_bytes": 5836800,
+          "median_peak_commit_bytes": 1273856
+        },
+        "crimpbit-1w-128k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.05207169987261295,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1605632
+            },
+            {
+              "seconds": 0.05108120013028383,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 0.05427989992313087,
+              "peak_working_set_bytes": 6107136,
+              "peak_commit_bytes": 1638400
+            },
+            {
+              "seconds": 0.05704760015942156,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1630208
+            },
+            {
+              "seconds": 0.05365640018135309,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1642496
+            },
+            {
+              "seconds": 0.056479700142517686,
+              "peak_working_set_bytes": 6090752,
+              "peak_commit_bytes": 1613824
+            },
+            {
+              "seconds": 0.05190389999188483,
+              "peak_working_set_bytes": 6103040,
+              "peak_commit_bytes": 1622016
+            }
+          ],
+          "bytes": 681764,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.05365640018135309,
+          "median_peak_working_set_bytes": 6094848,
+          "median_peak_commit_bytes": 1622016
+        },
+        "crimpbit-1w-1024k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.05855310009792447,
+              "peak_working_set_bytes": 7176192,
+              "peak_commit_bytes": 3555328
+            },
+            {
+              "seconds": 0.05514850001782179,
+              "peak_working_set_bytes": 7127040,
+              "peak_commit_bytes": 3551232
+            },
+            {
+              "seconds": 0.054932900005951524,
+              "peak_working_set_bytes": 7176192,
+              "peak_commit_bytes": 3551232
+            },
+            {
+              "seconds": 0.05512030003592372,
+              "peak_working_set_bytes": 7188480,
+              "peak_commit_bytes": 3555328
+            },
+            {
+              "seconds": 0.049920500023290515,
+              "peak_working_set_bytes": 7159808,
+              "peak_commit_bytes": 3530752
+            },
+            {
+              "seconds": 0.05136349983513355,
+              "peak_working_set_bytes": 7172096,
+              "peak_commit_bytes": 3534848
+            },
+            {
+              "seconds": 0.05604459997266531,
+              "peak_working_set_bytes": 7151616,
+              "peak_commit_bytes": 3559424
+            }
+          ],
+          "bytes": 681998,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.05512030003592372,
+          "median_peak_working_set_bytes": 7172096,
+          "median_peak_commit_bytes": 3551232
+        },
+        "crimpbit-2w-128k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.0330016000661999,
+              "peak_working_set_bytes": 6803456,
+              "peak_commit_bytes": 2322432
+            },
+            {
+              "seconds": 0.035412800032645464,
+              "peak_working_set_bytes": 6791168,
+              "peak_commit_bytes": 2359296
+            },
+            {
+              "seconds": 0.034231399884447455,
+              "peak_working_set_bytes": 6815744,
+              "peak_commit_bytes": 2367488
+            },
+            {
+              "seconds": 0.03330240002833307,
+              "peak_working_set_bytes": 6791168,
+              "peak_commit_bytes": 2359296
+            },
+            {
+              "seconds": 0.03318149992264807,
+              "peak_working_set_bytes": 6782976,
+              "peak_commit_bytes": 2322432
+            },
+            {
+              "seconds": 0.03405760019086301,
+              "peak_working_set_bytes": 6799360,
+              "peak_commit_bytes": 2322432
+            },
+            {
+              "seconds": 0.032638799864798784,
+              "peak_working_set_bytes": 6815744,
+              "peak_commit_bytes": 2371584
+            }
+          ],
+          "bytes": 681764,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.03330240002833307,
+          "median_peak_working_set_bytes": 6799360,
+          "median_peak_commit_bytes": 2359296
+        },
+        "crimpbit-2w-1024k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.05013599991798401,
+              "peak_working_set_bytes": 8773632,
+              "peak_commit_bytes": 6299648
+            },
+            {
+              "seconds": 0.039768800139427185,
+              "peak_working_set_bytes": 8871936,
+              "peak_commit_bytes": 6303744
+            },
+            {
+              "seconds": 0.037732600001618266,
+              "peak_working_set_bytes": 8847360,
+              "peak_commit_bytes": 6270976
+            },
+            {
+              "seconds": 0.03832040005363524,
+              "peak_working_set_bytes": 8810496,
+              "peak_commit_bytes": 6295552
+            },
+            {
+              "seconds": 0.03754929988645017,
+              "peak_working_set_bytes": 8863744,
+              "peak_commit_bytes": 6262784
+            },
+            {
+              "seconds": 0.036736899986863136,
+              "peak_working_set_bytes": 8830976,
+              "peak_commit_bytes": 6295552
+            },
+            {
+              "seconds": 0.03919450007379055,
+              "peak_working_set_bytes": 8867840,
+              "peak_commit_bytes": 6275072
+            }
+          ],
+          "bytes": 681998,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.03832040005363524,
+          "median_peak_working_set_bytes": 8847360,
+          "median_peak_commit_bytes": 6295552
+        },
+        "crimpbit-4w-128k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.028432199964299798,
+              "peak_working_set_bytes": 8220672,
+              "peak_commit_bytes": 3854336
+            },
+            {
+              "seconds": 0.025291099911555648,
+              "peak_working_set_bytes": 8146944,
+              "peak_commit_bytes": 3821568
+            },
+            {
+              "seconds": 0.02805580012500286,
+              "peak_working_set_bytes": 8175616,
+              "peak_commit_bytes": 3854336
+            },
+            {
+              "seconds": 0.025100699858739972,
+              "peak_working_set_bytes": 8208384,
+              "peak_commit_bytes": 3846144
+            },
+            {
+              "seconds": 0.027094699908047915,
+              "peak_working_set_bytes": 8204288,
+              "peak_commit_bytes": 3833856
+            },
+            {
+              "seconds": 0.02644819999113679,
+              "peak_working_set_bytes": 8212480,
+              "peak_commit_bytes": 3870720
+            },
+            {
+              "seconds": 0.026191500015556812,
+              "peak_working_set_bytes": 8204288,
+              "peak_commit_bytes": 3846144
+            }
+          ],
+          "bytes": 681764,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.02644819999113679,
+          "median_peak_working_set_bytes": 8204288,
+          "median_peak_commit_bytes": 3846144
+        },
+        "crimpbit-4w-1024k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.03455280000343919,
+              "peak_working_set_bytes": 11763712,
+              "peak_commit_bytes": 11673600
+            },
+            {
+              "seconds": 0.034203199902549386,
+              "peak_working_set_bytes": 11792384,
+              "peak_commit_bytes": 11694080
+            },
+            {
+              "seconds": 0.03394260001368821,
+              "peak_working_set_bytes": 11755520,
+              "peak_commit_bytes": 11722752
+            },
+            {
+              "seconds": 0.032975600101053715,
+              "peak_working_set_bytes": 11771904,
+              "peak_commit_bytes": 11714560
+            },
+            {
+              "seconds": 0.03080860013142228,
+              "peak_working_set_bytes": 11812864,
+              "peak_commit_bytes": 11702272
+            },
+            {
+              "seconds": 0.03299390012398362,
+              "peak_working_set_bytes": 11780096,
+              "peak_commit_bytes": 11710464
+            },
+            {
+              "seconds": 0.03567119990475476,
+              "peak_working_set_bytes": 11841536,
+              "peak_commit_bytes": 11694080
+            }
+          ],
+          "bytes": 681998,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.03394260001368821,
+          "median_peak_working_set_bytes": 11780096,
+          "median_peak_commit_bytes": 11702272
+        },
+        "crimpbit-8w-128k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.023397899931296706,
+              "peak_working_set_bytes": 10932224,
+              "peak_commit_bytes": 6877184
+            },
+            {
+              "seconds": 0.025078500155359507,
+              "peak_working_set_bytes": 11005952,
+              "peak_commit_bytes": 6885376
+            },
+            {
+              "seconds": 0.025427900021895766,
+              "peak_working_set_bytes": 10981376,
+              "peak_commit_bytes": 6868992
+            },
+            {
+              "seconds": 0.023157300194725394,
+              "peak_working_set_bytes": 11005952,
+              "peak_commit_bytes": 6840320
+            },
+            {
+              "seconds": 0.023063600063323975,
+              "peak_working_set_bytes": 11022336,
+              "peak_commit_bytes": 6922240
+            },
+            {
+              "seconds": 0.021845899987965822,
+              "peak_working_set_bytes": 11022336,
+              "peak_commit_bytes": 6881280
+            },
+            {
+              "seconds": 0.02299010008573532,
+              "peak_working_set_bytes": 10977280,
+              "peak_commit_bytes": 6836224
+            }
+          ],
+          "bytes": 681764,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.023157300194725394,
+          "median_peak_working_set_bytes": 11005952,
+          "median_peak_commit_bytes": 6877184
+        },
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.029330699937418103,
+              "peak_working_set_bytes": 15966208,
+              "peak_commit_bytes": 20193280
+            },
+            {
+              "seconds": 0.02687940001487732,
+              "peak_working_set_bytes": 15941632,
+              "peak_commit_bytes": 20250624
+            },
+            {
+              "seconds": 0.026476899860426784,
+              "peak_working_set_bytes": 15966208,
+              "peak_commit_bytes": 20217856
+            },
+            {
+              "seconds": 0.03343810001388192,
+              "peak_working_set_bytes": 16019456,
+              "peak_commit_bytes": 20291584
+            },
+            {
+              "seconds": 0.030409000115469098,
+              "peak_working_set_bytes": 15958016,
+              "peak_commit_bytes": 20283392
+            },
+            {
+              "seconds": 0.027986600063741207,
+              "peak_working_set_bytes": 16007168,
+              "peak_commit_bytes": 20267008
+            },
+            {
+              "seconds": 0.028814899967983365,
+              "peak_working_set_bytes": 15974400,
+              "peak_commit_bytes": 20234240
+            }
+          ],
+          "bytes": 681998,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.028814899967983365,
+          "median_peak_working_set_bytes": 15966208,
+          "median_peak_commit_bytes": 20250624
+        },
+        "pigz-1w-128k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.13962110015563667,
+              "peak_working_set_bytes": 12939264,
+              "peak_commit_bytes": 7602176
+            },
+            {
+              "seconds": 0.13429149985313416,
+              "peak_working_set_bytes": 12935168,
+              "peak_commit_bytes": 7589888
+            },
+            {
+              "seconds": 0.12192799989134073,
+              "peak_working_set_bytes": 12943360,
+              "peak_commit_bytes": 7598080
+            },
+            {
+              "seconds": 0.1299774998333305,
+              "peak_working_set_bytes": 12935168,
+              "peak_commit_bytes": 7593984
+            },
+            {
+              "seconds": 0.12341839983128011,
+              "peak_working_set_bytes": 12935168,
+              "peak_commit_bytes": 7593984
+            },
+            {
+              "seconds": 0.12058830005116761,
+              "peak_working_set_bytes": 12947456,
+              "peak_commit_bytes": 7602176
+            },
+            {
+              "seconds": 0.12213300005532801,
+              "peak_working_set_bytes": 12926976,
+              "peak_commit_bytes": 7598080
+            }
+          ],
+          "bytes": 688627,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.12341839983128011,
+          "median_peak_working_set_bytes": 12935168,
+          "median_peak_commit_bytes": 7598080
+        },
+        "pigz-1w-1024k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.1401905999518931,
+              "peak_working_set_bytes": 14987264,
+              "peak_commit_bytes": 10498048
+            },
+            {
+              "seconds": 0.12702089990489185,
+              "peak_working_set_bytes": 14868480,
+              "peak_commit_bytes": 10285056
+            },
+            {
+              "seconds": 0.123680500080809,
+              "peak_working_set_bytes": 14979072,
+              "peak_commit_bytes": 10489856
+            },
+            {
+              "seconds": 0.1381228999234736,
+              "peak_working_set_bytes": 14983168,
+              "peak_commit_bytes": 10493952
+            },
+            {
+              "seconds": 0.12304480001330376,
+              "peak_working_set_bytes": 14995456,
+              "peak_commit_bytes": 10502144
+            },
+            {
+              "seconds": 0.1296792000066489,
+              "peak_working_set_bytes": 15007744,
+              "peak_commit_bytes": 10498048
+            },
+            {
+              "seconds": 0.12676250003278255,
+              "peak_working_set_bytes": 14979072,
+              "peak_commit_bytes": 10493952
+            }
+          ],
+          "bytes": 688232,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.12702089990489185,
+          "median_peak_working_set_bytes": 14983168,
+          "median_peak_commit_bytes": 10493952
+        },
+        "pigz-2w-128k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.09085290017537773,
+              "peak_working_set_bytes": 13967360,
+              "peak_commit_bytes": 8896512
+            },
+            {
+              "seconds": 0.08625469985418022,
+              "peak_working_set_bytes": 14082048,
+              "peak_commit_bytes": 9105408
+            },
+            {
+              "seconds": 0.08774120011366904,
+              "peak_working_set_bytes": 14102528,
+              "peak_commit_bytes": 9121792
+            },
+            {
+              "seconds": 0.08734269998967648,
+              "peak_working_set_bytes": 14094336,
+              "peak_commit_bytes": 9113600
+            },
+            {
+              "seconds": 0.08568320004269481,
+              "peak_working_set_bytes": 14090240,
+              "peak_commit_bytes": 9113600
+            },
+            {
+              "seconds": 0.08326169988140464,
+              "peak_working_set_bytes": 14090240,
+              "peak_commit_bytes": 9109504
+            },
+            {
+              "seconds": 0.08895989996381104,
+              "peak_working_set_bytes": 14098432,
+              "peak_commit_bytes": 9121792
+            }
+          ],
+          "bytes": 688627,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.08734269998967648,
+          "median_peak_working_set_bytes": 14090240,
+          "median_peak_commit_bytes": 9113600
+        },
+        "pigz-2w-1024k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.1056430998723954,
+              "peak_working_set_bytes": 20979712,
+              "peak_commit_bytes": 19050496
+            },
+            {
+              "seconds": 0.09534640004858375,
+              "peak_working_set_bytes": 20963328,
+              "peak_commit_bytes": 19030016
+            },
+            {
+              "seconds": 0.106646099826321,
+              "peak_working_set_bytes": 20905984,
+              "peak_commit_bytes": 19042304
+            },
+            {
+              "seconds": 0.09576579998247325,
+              "peak_working_set_bytes": 20910080,
+              "peak_commit_bytes": 19046400
+            },
+            {
+              "seconds": 0.09585739998146892,
+              "peak_working_set_bytes": 21045248,
+              "peak_commit_bytes": 19054592
+            },
+            {
+              "seconds": 0.09823010000400245,
+              "peak_working_set_bytes": 20983808,
+              "peak_commit_bytes": 19050496
+            },
+            {
+              "seconds": 0.09595510014332831,
+              "peak_working_set_bytes": 20971520,
+              "peak_commit_bytes": 19038208
+            }
+          ],
+          "bytes": 688232,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.09595510014332831,
+          "median_peak_working_set_bytes": 20971520,
+          "median_peak_commit_bytes": 19046400
+        },
+        "pigz-4w-128k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.07448419998399913,
+              "peak_working_set_bytes": 15167488,
+              "peak_commit_bytes": 10661888
+            },
+            {
+              "seconds": 0.06838229997083545,
+              "peak_working_set_bytes": 15298560,
+              "peak_commit_bytes": 10878976
+            },
+            {
+              "seconds": 0.07904640003107488,
+              "peak_working_set_bytes": 15183872,
+              "peak_commit_bytes": 10653696
+            },
+            {
+              "seconds": 0.07559620006941259,
+              "peak_working_set_bytes": 15278080,
+              "peak_commit_bytes": 10858496
+            },
+            {
+              "seconds": 0.06919450010173023,
+              "peak_working_set_bytes": 15310848,
+              "peak_commit_bytes": 11169792
+            },
+            {
+              "seconds": 0.07203919999301434,
+              "peak_working_set_bytes": 15171584,
+              "peak_commit_bytes": 10674176
+            },
+            {
+              "seconds": 0.07264079991728067,
+              "peak_working_set_bytes": 15319040,
+              "peak_commit_bytes": 11075584
+            }
+          ],
+          "bytes": 688627,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.07264079991728067,
+          "median_peak_working_set_bytes": 15278080,
+          "median_peak_commit_bytes": 10858496
+        },
+        "pigz-4w-1024k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.08028250001370907,
+              "peak_working_set_bytes": 21856256,
+              "peak_commit_bytes": 23306240
+            },
+            {
+              "seconds": 0.08961089979857206,
+              "peak_working_set_bytes": 21725184,
+              "peak_commit_bytes": 23076864
+            },
+            {
+              "seconds": 0.08730020001530647,
+              "peak_working_set_bytes": 21860352,
+              "peak_commit_bytes": 23298048
+            },
+            {
+              "seconds": 0.08299049991182983,
+              "peak_working_set_bytes": 21868544,
+              "peak_commit_bytes": 23289856
+            },
+            {
+              "seconds": 0.08273559994995594,
+              "peak_working_set_bytes": 21729280,
+              "peak_commit_bytes": 23072768
+            },
+            {
+              "seconds": 0.0854774999897927,
+              "peak_working_set_bytes": 21737472,
+              "peak_commit_bytes": 23085056
+            },
+            {
+              "seconds": 0.09339709999039769,
+              "peak_working_set_bytes": 21860352,
+              "peak_commit_bytes": 23298048
+            }
+          ],
+          "bytes": 688232,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.0854774999897927,
+          "median_peak_working_set_bytes": 21856256,
+          "median_peak_commit_bytes": 23289856
+        },
+        "pigz-8w-128k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.06877220002934337,
+              "peak_working_set_bytes": 17903616,
+              "peak_commit_bytes": 15126528
+            },
+            {
+              "seconds": 0.06876349984668195,
+              "peak_working_set_bytes": 17776640,
+              "peak_commit_bytes": 14770176
+            },
+            {
+              "seconds": 0.06181420013308525,
+              "peak_working_set_bytes": 17817600,
+              "peak_commit_bytes": 14589952
+            },
+            {
+              "seconds": 0.06273510004393756,
+              "peak_working_set_bytes": 17854464,
+              "peak_commit_bytes": 14901248
+            },
+            {
+              "seconds": 0.06171169993467629,
+              "peak_working_set_bytes": 17723392,
+              "peak_commit_bytes": 14585856
+            },
+            {
+              "seconds": 0.06563470000401139,
+              "peak_working_set_bytes": 17870848,
+              "peak_commit_bytes": 15097856
+            },
+            {
+              "seconds": 0.06401619990356266,
+              "peak_working_set_bytes": 17686528,
+              "peak_commit_bytes": 15122432
+            }
+          ],
+          "bytes": 688627,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.06401619990356266,
+          "median_peak_working_set_bytes": 17817600,
+          "median_peak_commit_bytes": 14901248
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.07936189998872578,
+              "peak_working_set_bytes": 22450176,
+              "peak_commit_bytes": 24055808
+            },
+            {
+              "seconds": 0.07867920002900064,
+              "peak_working_set_bytes": 22446080,
+              "peak_commit_bytes": 24072192
+            },
+            {
+              "seconds": 0.07542539993301034,
+              "peak_working_set_bytes": 22446080,
+              "peak_commit_bytes": 24064000
+            },
+            {
+              "seconds": 0.07982230000197887,
+              "peak_working_set_bytes": 22441984,
+              "peak_commit_bytes": 24064000
+            },
+            {
+              "seconds": 0.08412789995782077,
+              "peak_working_set_bytes": 22454272,
+              "peak_commit_bytes": 24080384
+            },
+            {
+              "seconds": 0.07542159990407526,
+              "peak_working_set_bytes": 22433792,
+              "peak_commit_bytes": 24059904
+            },
+            {
+              "seconds": 0.0776657999958843,
+              "peak_working_set_bytes": 22446080,
+              "peak_commit_bytes": 24068096
+            }
+          ],
+          "bytes": 688232,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.07867920002900064,
+          "median_peak_working_set_bytes": 22446080,
+          "median_peak_commit_bytes": 24064000
+        }
+      }
+    },
+    "x-ray": {
+      "input_bytes": 8474240,
+      "sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+      "configurations": {
+        "crimpbit-serial": {
+          "tool": "crimpbit",
+          "workers": null,
+          "block_kib": null,
+          "samples": [
+            {
+              "seconds": 0.2363305001053959,
+              "peak_working_set_bytes": 5836800,
+              "peak_commit_bytes": 1277952
+            },
+            {
+              "seconds": 0.24021700001321733,
+              "peak_working_set_bytes": 5840896,
+              "peak_commit_bytes": 1277952
+            },
+            {
+              "seconds": 0.2464475000742823,
+              "peak_working_set_bytes": 5840896,
+              "peak_commit_bytes": 1286144
+            },
+            {
+              "seconds": 0.23640729999169707,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1290240
+            },
+            {
+              "seconds": 0.24218489998020232,
+              "peak_working_set_bytes": 5844992,
+              "peak_commit_bytes": 1286144
+            },
+            {
+              "seconds": 0.23839819990098476,
+              "peak_working_set_bytes": 5836800,
+              "peak_commit_bytes": 1277952
+            },
+            {
+              "seconds": 0.2364242000039667,
+              "peak_working_set_bytes": 5836800,
+              "peak_commit_bytes": 1269760
+            }
+          ],
+          "bytes": 5997526,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.23839819990098476,
+          "median_peak_working_set_bytes": 5840896,
+          "median_peak_commit_bytes": 1277952
+        },
+        "crimpbit-1w-128k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.1635588000062853,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1613824
+            },
+            {
+              "seconds": 0.15642979997210205,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1638400
+            },
+            {
+              "seconds": 0.15666880016215146,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1634304
+            },
+            {
+              "seconds": 0.1591448001563549,
+              "peak_working_set_bytes": 6094848,
+              "peak_commit_bytes": 1613824
+            },
+            {
+              "seconds": 0.16325560002587736,
+              "peak_working_set_bytes": 6103040,
+              "peak_commit_bytes": 1638400
+            },
+            {
+              "seconds": 0.1707218000665307,
+              "peak_working_set_bytes": 6103040,
+              "peak_commit_bytes": 1609728
+            },
+            {
+              "seconds": 0.1582526999991387,
+              "peak_working_set_bytes": 6098944,
+              "peak_commit_bytes": 1617920
+            }
+          ],
+          "bytes": 6283572,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.1591448001563549,
+          "median_peak_working_set_bytes": 6098944,
+          "median_peak_commit_bytes": 1617920
+        },
+        "crimpbit-1w-1024k": {
+          "tool": "crimpbit",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.14391849981620908,
+              "peak_working_set_bytes": 7704576,
+              "peak_commit_bytes": 3555328
+            },
+            {
+              "seconds": 0.14939289982430637,
+              "peak_working_set_bytes": 7708672,
+              "peak_commit_bytes": 3526656
+            },
+            {
+              "seconds": 0.15914979996159673,
+              "peak_working_set_bytes": 7733248,
+              "peak_commit_bytes": 3547136
+            },
+            {
+              "seconds": 0.15104889986105263,
+              "peak_working_set_bytes": 7712768,
+              "peak_commit_bytes": 3547136
+            },
+            {
+              "seconds": 0.1460794999729842,
+              "peak_working_set_bytes": 7753728,
+              "peak_commit_bytes": 3559424
+            },
+            {
+              "seconds": 0.1483342000283301,
+              "peak_working_set_bytes": 7733248,
+              "peak_commit_bytes": 3530752
+            },
+            {
+              "seconds": 0.15114409988746047,
+              "peak_working_set_bytes": 7712768,
+              "peak_commit_bytes": 3551232
+            }
+          ],
+          "bytes": 6281344,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.14939289982430637,
+          "median_peak_working_set_bytes": 7712768,
+          "median_peak_commit_bytes": 3547136
+        },
+        "crimpbit-2w-128k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.08682719990611076,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2359296
+            },
+            {
+              "seconds": 0.09151139995083213,
+              "peak_working_set_bytes": 6815744,
+              "peak_commit_bytes": 2367488
+            },
+            {
+              "seconds": 0.08757089986465871,
+              "peak_working_set_bytes": 6770688,
+              "peak_commit_bytes": 2359296
+            },
+            {
+              "seconds": 0.09426199994049966,
+              "peak_working_set_bytes": 6799360,
+              "peak_commit_bytes": 2363392
+            },
+            {
+              "seconds": 0.09080070001073182,
+              "peak_working_set_bytes": 6791168,
+              "peak_commit_bytes": 2355200
+            },
+            {
+              "seconds": 0.08564960001967847,
+              "peak_working_set_bytes": 6811648,
+              "peak_commit_bytes": 2363392
+            },
+            {
+              "seconds": 0.08403339982032776,
+              "peak_working_set_bytes": 6807552,
+              "peak_commit_bytes": 2359296
+            }
+          ],
+          "bytes": 6283571,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.08757089986465871,
+          "median_peak_working_set_bytes": 6807552,
+          "median_peak_commit_bytes": 2359296
+        },
+        "crimpbit-2w-1024k": {
+          "tool": "crimpbit",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.08580409991554916,
+              "peak_working_set_bytes": 10043392,
+              "peak_commit_bytes": 6266880
+            },
+            {
+              "seconds": 0.0820010001771152,
+              "peak_working_set_bytes": 9965568,
+              "peak_commit_bytes": 6234112
+            },
+            {
+              "seconds": 0.09034230001270771,
+              "peak_working_set_bytes": 10076160,
+              "peak_commit_bytes": 6303744
+            },
+            {
+              "seconds": 0.08240530011244118,
+              "peak_working_set_bytes": 10059776,
+              "peak_commit_bytes": 6287360
+            },
+            {
+              "seconds": 0.08285659993998706,
+              "peak_working_set_bytes": 10055680,
+              "peak_commit_bytes": 6287360
+            },
+            {
+              "seconds": 0.0816945000551641,
+              "peak_working_set_bytes": 10010624,
+              "peak_commit_bytes": 6279168
+            },
+            {
+              "seconds": 0.08253560005687177,
+              "peak_working_set_bytes": 10063872,
+              "peak_commit_bytes": 6275072
+            }
+          ],
+          "bytes": 6281344,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.08253560005687177,
+          "median_peak_working_set_bytes": 10055680,
+          "median_peak_commit_bytes": 6279168
+        },
+        "crimpbit-4w-128k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.053641300182789564,
+              "peak_working_set_bytes": 8200192,
+              "peak_commit_bytes": 3878912
+            },
+            {
+              "seconds": 0.05479229986667633,
+              "peak_working_set_bytes": 8163328,
+              "peak_commit_bytes": 3854336
+            },
+            {
+              "seconds": 0.05568089988082647,
+              "peak_working_set_bytes": 8187904,
+              "peak_commit_bytes": 3878912
+            },
+            {
+              "seconds": 0.05291559989564121,
+              "peak_working_set_bytes": 8175616,
+              "peak_commit_bytes": 3846144
+            },
+            {
+              "seconds": 0.05674999998882413,
+              "peak_working_set_bytes": 8208384,
+              "peak_commit_bytes": 3878912
+            },
+            {
+              "seconds": 0.052296100184321404,
+              "peak_working_set_bytes": 8183808,
+              "peak_commit_bytes": 3829760
+            },
+            {
+              "seconds": 0.05295839998871088,
+              "peak_working_set_bytes": 8192000,
+              "peak_commit_bytes": 3858432
+            }
+          ],
+          "bytes": 6283572,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.053641300182789564,
+          "median_peak_working_set_bytes": 8187904,
+          "median_peak_commit_bytes": 3858432
+        },
+        "crimpbit-4w-1024k": {
+          "tool": "crimpbit",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.05135270021855831,
+              "peak_working_set_bytes": 14659584,
+              "peak_commit_bytes": 11694080
+            },
+            {
+              "seconds": 0.0512622999958694,
+              "peak_working_set_bytes": 14655488,
+              "peak_commit_bytes": 11718656
+            },
+            {
+              "seconds": 0.05749980011023581,
+              "peak_working_set_bytes": 14610432,
+              "peak_commit_bytes": 11657216
+            },
+            {
+              "seconds": 0.05139440018683672,
+              "peak_working_set_bytes": 14602240,
+              "peak_commit_bytes": 11702272
+            },
+            {
+              "seconds": 0.04897809983231127,
+              "peak_working_set_bytes": 14647296,
+              "peak_commit_bytes": 11640832
+            },
+            {
+              "seconds": 0.05429080012254417,
+              "peak_working_set_bytes": 14655488,
+              "peak_commit_bytes": 11681792
+            },
+            {
+              "seconds": 0.056113299913704395,
+              "peak_working_set_bytes": 14639104,
+              "peak_commit_bytes": 11726848
+            }
+          ],
+          "bytes": 6281344,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.05139440018683672,
+          "median_peak_working_set_bytes": 14647296,
+          "median_peak_commit_bytes": 11694080
+        },
+        "crimpbit-8w-128k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.04380580014549196,
+              "peak_working_set_bytes": 10936320,
+              "peak_commit_bytes": 6868992
+            },
+            {
+              "seconds": 0.0400949998293072,
+              "peak_working_set_bytes": 10964992,
+              "peak_commit_bytes": 6893568
+            },
+            {
+              "seconds": 0.04240630008280277,
+              "peak_working_set_bytes": 10899456,
+              "peak_commit_bytes": 6828032
+            },
+            {
+              "seconds": 0.04126770002767444,
+              "peak_working_set_bytes": 10932224,
+              "peak_commit_bytes": 6881280
+            },
+            {
+              "seconds": 0.03902129991911352,
+              "peak_working_set_bytes": 10928128,
+              "peak_commit_bytes": 6914048
+            },
+            {
+              "seconds": 0.04202249995432794,
+              "peak_working_set_bytes": 10940416,
+              "peak_commit_bytes": 6889472
+            },
+            {
+              "seconds": 0.039849699940532446,
+              "peak_working_set_bytes": 10932224,
+              "peak_commit_bytes": 6852608
+            }
+          ],
+          "bytes": 6283571,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.04126770002767444,
+          "median_peak_working_set_bytes": 10932224,
+          "median_peak_commit_bytes": 6881280
+        },
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.04521450004540384,
+              "peak_working_set_bytes": 22810624,
+              "peak_commit_bytes": 22556672
+            },
+            {
+              "seconds": 0.04249099991284311,
+              "peak_working_set_bytes": 23384064,
+              "peak_commit_bytes": 22515712
+            },
+            {
+              "seconds": 0.04163919994607568,
+              "peak_working_set_bytes": 23310336,
+              "peak_commit_bytes": 22507520
+            },
+            {
+              "seconds": 0.039962399983778596,
+              "peak_working_set_bytes": 23441408,
+              "peak_commit_bytes": 22503424
+            },
+            {
+              "seconds": 0.04604659997858107,
+              "peak_working_set_bytes": 23257088,
+              "peak_commit_bytes": 22589440
+            },
+            {
+              "seconds": 0.04162020003423095,
+              "peak_working_set_bytes": 23498752,
+              "peak_commit_bytes": 22499328
+            },
+            {
+              "seconds": 0.04221779992803931,
+              "peak_working_set_bytes": 23429120,
+              "peak_commit_bytes": 22503424
+            }
+          ],
+          "bytes": 6281344,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.04221779992803931,
+          "median_peak_working_set_bytes": 23384064,
+          "median_peak_commit_bytes": 22507520
+        },
+        "pigz-1w-128k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.30123370001092553,
+              "peak_working_set_bytes": 12980224,
+              "peak_commit_bytes": 7585792
+            },
+            {
+              "seconds": 0.30208789999596775,
+              "peak_working_set_bytes": 12992512,
+              "peak_commit_bytes": 7593984
+            },
+            {
+              "seconds": 0.31471990002319217,
+              "peak_working_set_bytes": 13004800,
+              "peak_commit_bytes": 7606272
+            },
+            {
+              "seconds": 0.29447560012340546,
+              "peak_working_set_bytes": 12984320,
+              "peak_commit_bytes": 7585792
+            },
+            {
+              "seconds": 0.2977690000552684,
+              "peak_working_set_bytes": 12988416,
+              "peak_commit_bytes": 7589888
+            },
+            {
+              "seconds": 0.28543410007841885,
+              "peak_working_set_bytes": 12992512,
+              "peak_commit_bytes": 7598080
+            },
+            {
+              "seconds": 0.30369649990461767,
+              "peak_working_set_bytes": 12996608,
+              "peak_commit_bytes": 7610368
+            }
+          ],
+          "bytes": 6047431,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.30123370001092553,
+          "median_peak_working_set_bytes": 12992512,
+          "median_peak_commit_bytes": 7593984
+        },
+        "pigz-1w-1024k": {
+          "tool": "pigz",
+          "workers": 1,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.30077370000071824,
+              "peak_working_set_bytes": 15519744,
+              "peak_commit_bytes": 10502144
+            },
+            {
+              "seconds": 0.3051871000789106,
+              "peak_working_set_bytes": 15519744,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 0.30104959988966584,
+              "peak_working_set_bytes": 15503360,
+              "peak_commit_bytes": 10485760
+            },
+            {
+              "seconds": 0.3106021999847144,
+              "peak_working_set_bytes": 15519744,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 0.29273109999485314,
+              "peak_working_set_bytes": 15400960,
+              "peak_commit_bytes": 10297344
+            },
+            {
+              "seconds": 0.30323840002529323,
+              "peak_working_set_bytes": 15519744,
+              "peak_commit_bytes": 10506240
+            },
+            {
+              "seconds": 0.294998399913311,
+              "peak_working_set_bytes": 15540224,
+              "peak_commit_bytes": 10530816
+            }
+          ],
+          "bytes": 6045512,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.30104959988966584,
+          "median_peak_working_set_bytes": 15519744,
+          "median_peak_commit_bytes": 10506240
+        },
+        "pigz-2w-128k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.17629650002345443,
+              "peak_working_set_bytes": 14327808,
+              "peak_commit_bytes": 9310208
+            },
+            {
+              "seconds": 0.1734662998933345,
+              "peak_working_set_bytes": 14340096,
+              "peak_commit_bytes": 9322496
+            },
+            {
+              "seconds": 0.18384689977392554,
+              "peak_working_set_bytes": 14225408,
+              "peak_commit_bytes": 9084928
+            },
+            {
+              "seconds": 0.17547340015880764,
+              "peak_working_set_bytes": 14340096,
+              "peak_commit_bytes": 9322496
+            },
+            {
+              "seconds": 0.17789450008422136,
+              "peak_working_set_bytes": 14327808,
+              "peak_commit_bytes": 9306112
+            },
+            {
+              "seconds": 0.17957119992934167,
+              "peak_working_set_bytes": 14340096,
+              "peak_commit_bytes": 9322496
+            },
+            {
+              "seconds": 0.17410409986041486,
+              "peak_working_set_bytes": 14319616,
+              "peak_commit_bytes": 9302016
+            }
+          ],
+          "bytes": 6047431,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.17629650002345443,
+          "median_peak_working_set_bytes": 14327808,
+          "median_peak_commit_bytes": 9310208
+        },
+        "pigz-2w-1024k": {
+          "tool": "pigz",
+          "workers": 2,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.1790561000816524,
+              "peak_working_set_bytes": 23527424,
+              "peak_commit_bytes": 20217856
+            },
+            {
+              "seconds": 0.17794369999319315,
+              "peak_working_set_bytes": 22745088,
+              "peak_commit_bytes": 19042304
+            },
+            {
+              "seconds": 0.18656330020166934,
+              "peak_working_set_bytes": 22740992,
+              "peak_commit_bytes": 19042304
+            },
+            {
+              "seconds": 0.1742047998122871,
+              "peak_working_set_bytes": 22749184,
+              "peak_commit_bytes": 19046400
+            },
+            {
+              "seconds": 0.17488210019655526,
+              "peak_working_set_bytes": 23535616,
+              "peak_commit_bytes": 20221952
+            },
+            {
+              "seconds": 0.173860999988392,
+              "peak_working_set_bytes": 23547904,
+              "peak_commit_bytes": 20230144
+            },
+            {
+              "seconds": 0.1827687998302281,
+              "peak_working_set_bytes": 22626304,
+              "peak_commit_bytes": 18837504
+            }
+          ],
+          "bytes": 6045512,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.17794369999319315,
+          "median_peak_working_set_bytes": 22749184,
+          "median_peak_commit_bytes": 19046400
+        },
+        "pigz-4w-128k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.1213652000296861,
+              "peak_working_set_bytes": 15990784,
+              "peak_commit_bytes": 11198464
+            },
+            {
+              "seconds": 0.11610989994369447,
+              "peak_working_set_bytes": 15609856,
+              "peak_commit_bytes": 10657792
+            },
+            {
+              "seconds": 0.12062639999203384,
+              "peak_working_set_bytes": 15732736,
+              "peak_commit_bytes": 10866688
+            },
+            {
+              "seconds": 0.12144139991141856,
+              "peak_working_set_bytes": 15728640,
+              "peak_commit_bytes": 10866688
+            },
+            {
+              "seconds": 0.1184022999368608,
+              "peak_working_set_bytes": 15888384,
+              "peak_commit_bytes": 11067392
+            },
+            {
+              "seconds": 0.11937279999256134,
+              "peak_working_set_bytes": 15888384,
+              "peak_commit_bytes": 11059200
+            },
+            {
+              "seconds": 0.11739740008488297,
+              "peak_working_set_bytes": 15745024,
+              "peak_commit_bytes": 10878976
+            }
+          ],
+          "bytes": 6047431,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.11937279999256134,
+          "median_peak_working_set_bytes": 15745024,
+          "median_peak_commit_bytes": 10878976
+        },
+        "pigz-4w-1024k": {
+          "tool": "pigz",
+          "workers": 4,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.12211579992435873,
+              "peak_working_set_bytes": 29450240,
+              "peak_commit_bytes": 27615232
+            },
+            {
+              "seconds": 0.13316019997000694,
+              "peak_working_set_bytes": 29646848,
+              "peak_commit_bytes": 27844608
+            },
+            {
+              "seconds": 0.11857819999568164,
+              "peak_working_set_bytes": 29638656,
+              "peak_commit_bytes": 27828224
+            },
+            {
+              "seconds": 0.12205239990726113,
+              "peak_working_set_bytes": 29569024,
+              "peak_commit_bytes": 27824128
+            },
+            {
+              "seconds": 0.11919469991698861,
+              "peak_working_set_bytes": 29446144,
+              "peak_commit_bytes": 27602944
+            },
+            {
+              "seconds": 0.11950190016068518,
+              "peak_working_set_bytes": 29573120,
+              "peak_commit_bytes": 27828224
+            },
+            {
+              "seconds": 0.12591600022278726,
+              "peak_working_set_bytes": 30371840,
+              "peak_commit_bytes": 29011968
+            }
+          ],
+          "bytes": 6045512,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.12205239990726113,
+          "median_peak_working_set_bytes": 29573120,
+          "median_peak_commit_bytes": 27828224
+        },
+        "pigz-8w-128k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 128,
+          "samples": [
+            {
+              "seconds": 0.09732739999890327,
+              "peak_working_set_bytes": 18665472,
+              "peak_commit_bytes": 14401536
+            },
+            {
+              "seconds": 0.09379990003071725,
+              "peak_working_set_bytes": 18542592,
+              "peak_commit_bytes": 14192640
+            },
+            {
+              "seconds": 0.09744150005280972,
+              "peak_working_set_bytes": 18558976,
+              "peak_commit_bytes": 14258176
+            },
+            {
+              "seconds": 0.09270610008388758,
+              "peak_working_set_bytes": 18653184,
+              "peak_commit_bytes": 14389248
+            },
+            {
+              "seconds": 0.09093369985930622,
+              "peak_working_set_bytes": 18792448,
+              "peak_commit_bytes": 14581760
+            },
+            {
+              "seconds": 0.09241320006549358,
+              "peak_working_set_bytes": 18788352,
+              "peak_commit_bytes": 14573568
+            },
+            {
+              "seconds": 0.0986247998662293,
+              "peak_working_set_bytes": 18661376,
+              "peak_commit_bytes": 14385152
+            }
+          ],
+          "bytes": 6047431,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.09379990003071725,
+          "median_peak_working_set_bytes": 18661376,
+          "median_peak_commit_bytes": 14389248
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.10121510014869273,
+              "peak_working_set_bytes": 31596544,
+              "peak_commit_bytes": 31662080
+            },
+            {
+              "seconds": 0.10375160002149642,
+              "peak_working_set_bytes": 31612928,
+              "peak_commit_bytes": 31682560
+            },
+            {
+              "seconds": 0.10228050011210144,
+              "peak_working_set_bytes": 31612928,
+              "peak_commit_bytes": 31678464
+            },
+            {
+              "seconds": 0.10702169989235699,
+              "peak_working_set_bytes": 31604736,
+              "peak_commit_bytes": 31678464
+            },
+            {
+              "seconds": 0.10675320005975664,
+              "peak_working_set_bytes": 31600640,
+              "peak_commit_bytes": 31670272
+            },
+            {
+              "seconds": 0.10103509994223714,
+              "peak_working_set_bytes": 31608832,
+              "peak_commit_bytes": 31674368
+            },
+            {
+              "seconds": 0.10094939987175167,
+              "peak_working_set_bytes": 31600640,
+              "peak_commit_bytes": 31674368
+            }
+          ],
+          "bytes": 6045512,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.10228050011210144,
+          "median_peak_working_set_bytes": 31604736,
+          "median_peak_commit_bytes": 31674368
+        }
+      }
+    }
+  },
+  "memory_scaling": {
+    "pseudo-random-32mib": {
+      "input_bytes": 33554432,
+      "sha256": "22a8f53c1e2dab17da55c3e8cdad57aad2c027ec15253a7dc0aa221ff93dace0",
+      "configurations": {
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.11574200005270541,
+              "peak_working_set_bytes": 25776128,
+              "peak_commit_bytes": 22568960
+            },
+            {
+              "seconds": 0.1044036999810487,
+              "peak_working_set_bytes": 25862144,
+              "peak_commit_bytes": 22560768
+            },
+            {
+              "seconds": 0.10574980010278523,
+              "peak_working_set_bytes": 25796608,
+              "peak_commit_bytes": 22548480
+            }
+          ],
+          "bytes": 33565012,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 0.10574980010278523,
+          "median_peak_working_set_bytes": 25796608,
+          "median_peak_commit_bytes": 22560768
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 0.15534810000099242,
+              "peak_working_set_bytes": 48259072,
+              "peak_commit_bytes": 45273088
+            },
+            {
+              "seconds": 0.1563981999643147,
+              "peak_working_set_bytes": 50507776,
+              "peak_commit_bytes": 47632384
+            },
+            {
+              "seconds": 0.15931469993665814,
+              "peak_working_set_bytes": 48246784,
+              "peak_commit_bytes": 45260800
+            }
+          ],
+          "bytes": 33564690,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 0.1563981999643147,
+          "median_peak_working_set_bytes": 48259072,
+          "median_peak_commit_bytes": 45273088
+        }
+      }
+    },
+    "pseudo-random-512mib": {
+      "input_bytes": 536870912,
+      "sha256": "a4d5e7abd689ce17c3950e746f6331a4007761e8d6893b1c137a8c7112df46c2",
+      "configurations": {
+        "crimpbit-8w-1024k": {
+          "tool": "crimpbit",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 1.3967720000073314,
+              "peak_working_set_bytes": 25767936,
+              "peak_commit_bytes": 22552576
+            },
+            {
+              "seconds": 1.396677999990061,
+              "peak_working_set_bytes": 25726976,
+              "peak_commit_bytes": 22523904
+            },
+            {
+              "seconds": 1.331555699929595,
+              "peak_working_set_bytes": 25780224,
+              "peak_commit_bytes": 22540288
+            }
+          ],
+          "bytes": 537039892,
+          "independent_readers": [
+            "pigz",
+            "gnu-gzip"
+          ],
+          "median_seconds": 1.396677999990061,
+          "median_peak_working_set_bytes": 25767936,
+          "median_peak_commit_bytes": 22540288
+        },
+        "pigz-8w-1024k": {
+          "tool": "pigz",
+          "workers": 8,
+          "block_kib": 1024,
+          "samples": [
+            {
+              "seconds": 1.4091739000286907,
+              "peak_working_set_bytes": 49373184,
+              "peak_commit_bytes": 46456832
+            },
+            {
+              "seconds": 1.5065383000764996,
+              "peak_working_set_bytes": 49377280,
+              "peak_commit_bytes": 46452736
+            },
+            {
+              "seconds": 1.5251326998695731,
+              "peak_working_set_bytes": 49373184,
+              "peak_commit_bytes": 46444544
+            }
+          ],
+          "bytes": 537034770,
+          "independent_readers": [
+            "crimpbit"
+          ],
+          "median_seconds": 1.5065383000764996,
+          "median_peak_working_set_bytes": 49373184,
+          "median_peak_commit_bytes": 46452736
+        }
+      }
+    }
+  }
+}

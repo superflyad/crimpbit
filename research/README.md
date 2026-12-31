@@ -7,6 +7,7 @@ This is the pre-publication research record for Crimpbit. It combines academic f
 | [Compression foundations](foundations.md) | Source coding, entropy coders, dictionary and context methods, transforms, rate–distortion, and domain-specific compression |
 | [Implementation review](implementations.md) | How leading open-source tools work, what can be reused, and how to choose a language or backend |
 | [Experiments and results](experiments.md) | Full Silesia size matrix, CLI and library timing, gzip behavior, shared dictionaries, typed transforms, and parallel compression |
+| [Bounded parallel gzip versus pigz](parallel-gzip-pigz.md) | Native prototype, gzip interoperability, file-to-file timing, and measured memory scaling |
 | [Crimpbit audit](crimpbit-audit.md) | The actual gzip and filesystem contract, evidence gaps, and tests that could change the conclusions |
 | [Study plan](study-plan.md) | Graduate-level readings, derivations, implementation exercises, and reproducibility milestones |
 

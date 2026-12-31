@@ -198,6 +198,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--scratch-parent", type=Path)
     parser.add_argument("--repeats", type=int, default=7)
+    parser.add_argument("--dataset", choices=DATASETS, action="append", help="only benchmark this Silesia file")
+    parser.add_argument("--skip-memory-scaling", action="store_true")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be positive")
@@ -214,10 +216,10 @@ def main():
     with TemporaryDirectory(prefix="crimpbit-pigz-", dir=args.scratch_parent) as temporary:
         scratch = Path(temporary)
         datasets = {}
-        for name in DATASETS:
+        for name in args.dataset or DATASETS:
             datasets[name] = measure_source(args, args.silesia / name, scratch, configurations.copy(), args.repeats, read_memory)
             print(f"Timing and compatibility checks complete for {name}", flush=True)
-        memory = measure_memory_scaling(args, scratch, read_memory)
+        memory = {} if args.skip_memory_scaling else measure_memory_scaling(args, scratch, read_memory)
     environment = {
         "platform": platform.platform(),
         "machine": platform.machine(),
